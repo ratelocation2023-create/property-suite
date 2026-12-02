@@ -1,0 +1,96 @@
+rules_version = '2';
+// UE Property Suite – Firestore security rules
+// Firebase Console → Firestore Database → Rules → is poori file ko paste karke "Publish" karein.
+service cloud.firestore {
+  match /databases/{db}/documents {
+
+    function signed() { return request.auth != null; }
+    function uid() { return request.auth.uid; }
+    function prof() { return get(/databases/$(db)/documents/users/$(uid())).data; }
+    function active() { return signed() && exists(/databases/$(db)/documents/users/$(uid())) && prof().active == true; }
+    function admin() { return active() && prof().role == 'admin'; }
+    function nd() { return request.resource.data; }
+
+    // first-time setup: the very first account becomes admin
+    match /meta/admin {
+      allow read: if true;
+      allow create: if signed() && nd().uid == uid() && !exists(/databases/$(db)/documents/meta/admin);
+      allow update, delete: if false;
+    }
+
+    match /users/{u} {
+      allow read: if admin() || (signed() && uid() == u);
+      allow create: if admin()
+        || (signed() && u == uid() && nd().role == 'admin' && nd().active == true
+            && !exists(/databases/$(db)/documents/meta/admin)
+            && getAfter(/databases/$(db)/documents/meta/admin).data.uid == uid());
+      allow update: if admin() || (signed() && uid() == u && nd().diff(resource.data).affectedKeys().hasOnly(['lastLogin']));
+      allow delete: if admin();
+    }
+
+    // API keys etc. – every active login reads, only admin writes
+    match /config/{d} {
+      allow read: if active();
+      allow write: if admin();
+    }
+
+    match /cases/{id} {
+      allow read: if admin() || (active() && resource.data.createdBy == uid());
+      allow create: if active() && nd().createdBy == uid() && nd().payState in ['none', 'legacy'] && nd().ssIds.size() == 0;
+      allow update: if admin() || (active() && resource.data.createdBy == uid()
+        && nd().createdBy == resource.data.createdBy
+        && nd().code == resource.data.code
+        && nd().payState in ['none', 'paid', 'reason', 'legacy', 'cleared']
+        && (nd().payState != 'cleared' || resource.data.payState == 'cleared')
+        && (nd().payState != 'legacy' || resource.data.payState == 'legacy')
+        && (nd().payState != 'none' || resource.data.payState == 'none')
+        && nd().ssIds.size() <= 2
+        && nd().ssIds.size() >= resource.data.ssIds.size()
+        && (nd().payState != 'paid' || (nd().ssIds.size() > 0
+            && existsAfter(/databases/$(db)/documents/screenshots/$(nd().ssIds[nd().ssIds.size() - 1]))))
+        && (nd().payState != 'reason' || (nd().noSs.reason is string && nd().noSs.reason.size() >= 5))
+        && (!nd().diff(resource.data).affectedKeys().hasAny(['map', 'keyplan', 'joined'])
+            || nd().payState in ['paid', 'reason', 'legacy', 'cleared']));
+      allow delete: if admin();
+    }
+
+    // payment screenshots: staff can add, never change or delete
+    match /screenshots/{id} {
+      allow read: if admin() || (active() && resource.data.by == uid());
+      allow create: if active() && nd().by == uid()
+        && getAfter(/databases/$(db)/documents/utrIndex/$(nd().utr)).data.ssId == id
+        && get(/databases/$(db)/documents/cases/$(nd().caseId)).data.createdBy == uid();
+      allow update, delete: if admin();
+    }
+    match /ssimg/{id} {
+      allow read: if admin() || (active() && resource.data.by == uid());
+      allow create: if active() && nd().by == uid();
+      allow update, delete: if admin();
+    }
+
+    // uniqueness indexes – created once, never overwritten (that is what blocks re-used s.s / codes)
+    match /utrIndex/{k} {
+      allow read: if active();
+      allow create: if active() && nd().by == uid();
+      allow update, delete: if admin();
+    }
+    match /hashIndex/{k} {
+      allow read: if active();
+      allow create: if active() && nd().by == uid();
+      allow update, delete: if admin();
+    }
+    match /propIndex/{k} {
+      allow read: if active();
+      allow create: if active() && nd().by == uid();
+      allow update, delete: if admin();
+    }
+
+    // activity / alert log: staff can only add their own lines; only admin reads or marks them seen
+    match /logs/{id} {
+      allow read: if admin();
+      allow create: if active() && nd().by == uid();
+      allow update: if admin();
+      allow delete: if false;
+    }
+  }
+}

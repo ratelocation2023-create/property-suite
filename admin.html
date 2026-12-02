@@ -1,0 +1,500 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Admin – UE Property Suite</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: the owner's control room – calm, exact, nothing hidden
+   IDEA: a ledger desk – every rupee, every s.s, every drawing traced to a person and a minute
+   LAYOUT: cobalt side rail, colourful summary first, then ledgers */
+:root{color-scheme:light dark;
+--bg:light-dark(#f1f3f6,#0b0e13);--card:light-dark(#fff,#141922);--ink:light-dark(#111827,#e8eaef);--mute:light-dark(#64748b,#97a3b6);--line:light-dark(#e2e6ec,#252c38);--zone:light-dark(#f7f8fa,#191f29);
+--cob:#1d3557;--rail:#0f1b2d;--brass:#b08d57;
+--s1:light-dark(#257de0,#338ced);
+--good:light-dark(#0b7a3e,#5fd394);--goodbg:light-dark(#e8f6ee,#0f2619);
+--warn:light-dark(#8a5a00,#f0c060);--warnbg:light-dark(#fff6e0,#2a2312);
+--crit:light-dark(#b42318,#ff8a80);--critbg:light-dark(#fdecea,#2d1514);
+--info:light-dark(#1f5fa8,#8cbcf2);--infobg:light-dark(#eaf2fc,#13202f)}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:14.5px/1.5 Inter,system-ui,sans-serif}
+h1,h2,h3{font-family:"Space Grotesk",Inter,sans-serif;margin:0}
+.shell{display:grid;grid-template-columns:232px minmax(0,1fr);min-height:100vh}
+.rail{background:var(--rail);color:#cfd8e6;padding:16px 12px;display:flex;flex-direction:column;gap:4px;position:sticky;top:0;height:100vh;border-right:3px solid var(--brass)}
+.brand{padding:4px 8px 14px;color:#fff}.brand h1{font-size:19px}.brand small{opacity:.7;font-size:12px}
+.nav{all:unset;display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:9px;cursor:pointer;font-weight:500;color:#cfd8e6}
+.nav:hover{background:#ffffff12}.nav.on{background:#ffffff1f;color:#fff;box-shadow:inset 3px 0 0 var(--brass)}
+.nav:focus-visible{outline:2px solid var(--brass)}
+.nav .cnt{margin-left:auto;font-size:11.5px;font-weight:700;border-radius:20px;padding:1px 8px;background:#ffffff22;color:#fff}.nav .cnt.hot{background:#d93025}
+.rail .sp{flex:1}.rail a{color:#cfd8e6;font-size:13px;padding:6px 10px;text-decoration:none}.rail a:hover{color:#fff}
+.me{font-size:12.5px;padding:8px 10px;border-top:1px solid #ffffff1a;margin-top:6px;color:#9fb0c8}
+main{padding:20px max(2vw,14px) 40px;display:grid;gap:16px;align-content:start}
+.top{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.top h2{font-size:24px}.top .sp{flex:1}.top small{color:var(--mute)}
+.live{font-size:12px;color:var(--good);display:inline-flex;align-items:center;gap:6px}.live:before{content:"";width:8px;height:8px;border-radius:50%;background:currentColor;animation:pl 1.6s infinite}
+@keyframes pl{50%{opacity:.3}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px}
+.card>.hd{display:flex;align-items:center;gap:10px;padding:12px 16px;border-bottom:1px solid var(--line);flex-wrap:wrap}.card>.hd h3{font-size:15.5px}.card>.hd small{color:var(--mute)}.card>.hd .sp{flex:1}
+.card>.bd{padding:14px 16px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(178px,1fr));gap:12px}
+.kpi{border-radius:14px;padding:14px 16px;color:#fff;position:relative;overflow:hidden;cursor:pointer;border:0;text-align:left;font:inherit;display:block;width:100%}
+.kpi:after{content:"";position:absolute;right:-24px;top:-24px;width:96px;height:96px;border-radius:50%;background:#ffffff18}
+.kpi span{display:block;font-size:12.5px;opacity:.9;font-weight:500}.kpi b{display:block;font:700 28px/1.15 "Space Grotesk",Inter,sans-serif;margin-top:4px}.kpi small{opacity:.85;font-size:12px}
+.k1{background:linear-gradient(135deg,#1d3557,#2f5d8f)}.k2{background:linear-gradient(135deg,#0b6b3a,#1e9a5c)}.k3{background:linear-gradient(135deg,#8a5a00,#c98a00)}.k4{background:linear-gradient(135deg,#9b1c1c,#d64545)}.k5{background:linear-gradient(135deg,#4b2a8a,#7656c9)}.k6{background:linear-gradient(135deg,#0d5c6b,#178f9f)}
+.kpi:focus-visible{outline:3px solid var(--brass);outline-offset:2px}
+.g2{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:16px}
+table{width:100%;border-collapse:collapse;font-size:13.5px}
+th{font:600 12px Inter,sans-serif;color:var(--mute);text-align:left;padding:9px 10px;background:var(--zone);border-bottom:1px solid var(--line);white-space:nowrap;position:sticky;top:0;z-index:1}
+td{padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+tr:hover td{background:color-mix(in srgb,var(--zone) 70%,transparent)}
+.tw{overflow:auto;max-height:70vh}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
+.mono{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12.5px}
+.sub{color:var(--mute);font-size:12px;display:block}
+.pill{display:inline-flex;align-items:center;gap:4px;font-size:11.5px;font-weight:600;border-radius:6px;padding:1px 7px;margin:1px 3px 1px 0;white-space:nowrap}
+.p-crit{background:var(--critbg);color:var(--crit)}.p-warn{background:var(--warnbg);color:var(--warn)}.p-good{background:var(--goodbg);color:var(--good)}.p-info{background:var(--infobg);color:var(--info)}.p-mute{background:var(--zone);color:var(--mute);border:1px solid var(--line)}
+.p-crit:before{content:"▲"}.p-warn:before{content:"●"}.p-good:before{content:"✓"}
+button,.btn{font:600 13.5px Inter,sans-serif;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:7px 12px;min-height:38px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px;white-space:nowrap;text-decoration:none}
+button.pri{background:var(--cob);color:#fff;border-color:var(--cob)}button.sm{min-height:30px;padding:3px 9px;font-size:12.5px}
+button.dang{color:var(--crit)}
+button:disabled{opacity:.45;cursor:not-allowed}
+button:focus-visible,input:focus,select:focus,textarea:focus{outline:2px solid var(--s1);outline-offset:1px}
+input,select,textarea{font:inherit;font-size:14.5px;padding:7px 10px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);min-height:38px}
+.filters{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.filters input[type=search]{min-width:220px}
+.thumb{width:44px;height:58px;object-fit:cover;border-radius:6px;border:1px solid var(--line);cursor:zoom-in;background:#fff}
+.feed{display:grid}.feed>div{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;padding:9px 0;border-bottom:1px solid var(--line);align-items:start}.feed>div:last-child{border-bottom:0}
+.feed .t{color:var(--mute);font-size:12px;white-space:nowrap}
+.dot{width:9px;height:9px;border-radius:50%;margin-top:6px;background:var(--line)}.dot.crit{background:#d93025}.dot.warn{background:#c98a00}.dot.good{background:#1e9a5c}.dot.info{background:var(--s1)}
+.empty{padding:26px;text-align:center;color:var(--mute)}
+.chart{position:relative}.chart svg{display:block;width:100%;height:auto}
+.chart .tip{position:absolute;pointer-events:none;background:var(--ink);color:var(--card);font-size:12px;padding:5px 8px;border-radius:6px;white-space:nowrap;transform:translate(-50%,-110%);opacity:0;transition:opacity .1s}
+.legend{font-size:12px;color:var(--mute);display:flex;gap:12px;margin-top:4px}
+dialog{border:1px solid var(--line);border-radius:14px;background:var(--card);color:var(--ink);padding:0;max-width:880px;width:calc(100% - 24px)}
+dialog::backdrop{background:#000a}
+.dlg{padding:18px 20px;display:grid;gap:12px}
+.ssview{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
+.ssview img{width:100%;max-height:70vh;object-fit:contain;border:1px solid var(--line);border-radius:8px;background:#fff}
+.kv{display:grid;grid-template-columns:130px minmax(0,1fr);gap:6px 10px;font-size:13.5px}.kv dt{color:var(--mute)}.kv dd{margin:0;word-break:break-word}
+.form{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;align-items:end}
+label{display:block;font-size:12.5px;font-weight:600;color:var(--mute);margin-bottom:3px}
+.form input,.form select{width:100%}
+.msg{font-size:13px;color:var(--mute);min-height:1.2em}.msg.err{color:var(--crit)}.msg.ok{color:var(--good)}
+.vdrop{border:2px dashed var(--line);border-radius:12px;padding:28px;text-align:center;cursor:pointer;background:var(--zone)}.vdrop:hover{border-color:var(--s1)}
+.diff{font-size:12.5px;margin-top:4px}.diff s{color:var(--crit)}
+#denied{display:grid;place-items:center;min-height:100vh;padding:20px}
+@media(max-width:980px){.shell{grid-template-columns:1fr}.rail{position:static;height:auto;flex-direction:row;flex-wrap:wrap}.rail .sp,.me,.brand small{display:none}.g2,.ssview{grid-template-columns:1fr}}
+</style>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+<script src="shared/firebase-config.js"></script>
+<script src="shared/suite.js"></script>
+</head>
+<body>
+<div id="denied" hidden><div class="card"><div class="bd"><h3>Sirf admin ke liye</h3><p id="denyMsg">Ye page admin login se khulta hai.</p><a class="btn" href="index.html">Login / Dashboard</a></div></div></div>
+<div class="shell" id="shell" hidden>
+  <nav class="rail" aria-label="Admin">
+    <div class="brand"><h1>UE&amp;A Admin</h1><small>Property Suite control room</small></div>
+    <button class="nav on" data-v="overview">Overview</button>
+    <button class="nav" data-v="payments">Payment s.s <span class="cnt" id="nPay"></span></button>
+    <button class="nav" data-v="pending">Payment pending <span class="cnt" id="nPend"></span></button>
+    <button class="nav" data-v="alerts">Alerts <span class="cnt" id="nAlert"></span></button>
+    <button class="nav" data-v="activity">Activity log</button>
+    <button class="nav" data-v="cases">Cases <span class="cnt" id="nCase"></span></button>
+    <button class="nav" data-v="staff">Staff &amp; logins</button>
+    <button class="nav" data-v="verify">PDF verify</button>
+    <button class="nav" data-v="settings">Settings / keys</button>
+    <span class="sp"></span>
+    <a href="index.html">← Case register</a>
+    <a href="#" id="out">Logout</a>
+    <div class="me" id="me"></div>
+  </nav>
+  <main id="main"></main>
+</div>
+
+<dialog id="ssDlg"><div class="dlg" id="ssBody"></div></dialog>
+<dialog id="askDlg"><form class="dlg" method="dialog" id="askForm"><h3 id="askT"></h3><p id="askP" style="margin:0"></p><textarea id="askIn" rows="3" hidden></textarea>
+  <div style="display:flex;gap:8px;justify-content:flex-end"><button value="0">Cancel</button><button class="pri" value="1" id="askOk">OK</button></div></form></dialog>
+
+<script>
+{
+const $ = id => document.getElementById(id);
+const esc = s => Suite.esc(s);
+const D = { cases: [], ss: [], logs: [], users: [], ready: { ss: false, logs: false } };
+let VIEW = 'overview';
+const TYPE = {
+  case_created: 'Report upload', ss_uploaded: 'Payment s.s', ss_flag: 'S.s check', dup_ss: 'Duplicate s.s', dup_code: 'Duplicate property code',
+  no_ss: 'Bina s.s kaam', map_download: 'Map download', map_final: 'Map final', keyplan_download: 'Keyplan download', keyplan_final: 'Keyplan final',
+  join: 'Join PDF', render_open: '3D render', edit_after_final: 'Final ke baad edit', multi_edit: 'Multiple editing', multi_edit_cancel: 'Multiple editing (cancel)',
+  old_ss_map: 'Purana s.s (5+ din)', case_deleted: 'Case delete', logout: 'Logout', staff_created: 'Staff account', staff_status: 'Staff status',
+  ss_verified: 'Bank se verify', pay_cleared: 'Payment clear', settings: 'Settings', alert_ack: 'Alert dekha'
+};
+const FLAG = { suspect: ['p-crit', 'Fake / edited?'], old: ['p-warn', '5+ din purana'], edited: ['p-warn', 'Haath se badla'], future: ['p-warn', 'Aage ki date'], no_amount: ['p-mute', 'Amount nahi'], no_date: ['p-mute', 'Date nahi'], no_upi: ['p-mute', 'UPI ID nahi'] };
+const sevPill = s => s === 'high' ? '<span class="pill p-crit">High</span>' : s === 'med' ? '<span class="pill p-warn">Medium</span>' : '<span class="pill p-info">Info</span>';
+const ask = (t, p, input) => new Promise(res => {
+  $('askT').textContent = t; $('askP').textContent = p; $('askIn').hidden = !input; $('askIn').value = '';
+  const d = $('askDlg'); d.returnValue = '';
+  d.onclose = () => res(d.returnValue === '1' ? (input ? $('askIn').value.trim() || ' ' : true) : false);
+  d.showModal(); if (input) $('askIn').focus();
+});
+const monthKey = iso => (iso || '').slice(0, 7);
+const thisMonth = () => new Date().toISOString().slice(0, 7);
+const daysSince = iso => Math.floor((Date.now() - new Date(iso)) / 86400000);
+
+/* ---------------- boot ---------------- */
+(async () => {
+  let r;
+  try { r = await Suite.ready(); } catch (e) { $('denyMsg').textContent = e.message; $('denied').hidden = false; return; }
+  if (!r.user || !Suite.isAdmin) { $('denied').hidden = false; return; }
+  $('shell').hidden = false; $('me').textContent = r.me.name + ' · ' + r.me.email;
+  $('out').onclick = e => { e.preventDefault(); Suite.logout(); };
+  document.querySelectorAll('.nav').forEach(b => b.onclick = () => go(b.dataset.v));
+  const db = Suite.db;
+  db.collection('screenshots').orderBy('at', 'desc').limit(1000).onSnapshot(s => { D.ss = s.docs.map(d => Object.assign({ id: d.id }, d.data())); D.ready.ss = true; paint(); }, e => console.warn(e));
+  db.collection('logs').orderBy('at', 'desc').limit(1500).onSnapshot(s => { D.logs = s.docs.map(d => Object.assign({ id: d.id }, d.data())); D.ready.logs = true; paint(); }, e => console.warn(e));
+  db.collection('cases').orderBy('created', 'desc').limit(1000).onSnapshot(s => { D.cases = s.docs.map(d => Object.assign({ id: d.id }, d.data())); paint(); }, e => console.warn(e));
+  await loadUsers();
+  go(location.hash.slice(1) || 'overview');
+})();
+async function loadUsers() { const s = await Suite.db.collection('users').get(); D.users = s.docs.map(d => Object.assign({ uid: d.id }, d.data())).sort((a, b) => (a.name || '').localeCompare(b.name || '')); }
+
+function go(v) {
+  VIEW = v; history.replaceState(null, '', '#' + v);
+  document.querySelectorAll('.nav').forEach(b => b.classList.toggle('on', b.dataset.v === v));
+  FILT = {}; paint(true);
+}
+let FILT = {}, paintT = null;
+const STATIC = ['staff', 'verify', 'settings'];
+function paint(now) {
+  clearTimeout(paintT);
+  if (!now) { paintT = setTimeout(() => { counts(); if (!STATIC.includes(VIEW)) paint(true); }, 150); return; }
+  counts();
+  const keep = document.activeElement && document.activeElement.id;
+  const caret = keep && document.activeElement.selectionStart;
+  ({ overview, payments, pending, alerts, activity, cases, staff, verify, settings }[VIEW] || overview)();
+  if (keep && $(keep)) { $(keep).focus(); try { if (caret != null) $(keep).setSelectionRange(caret, caret); } catch (e) {} }
+}
+const openAlerts = () => D.logs.filter(l => l.alert && !l.ack);
+const pendingCases = () => D.cases.filter(c => c.payState === 'reason');
+function counts() {
+  const set = (id, n, hot) => { $(id).textContent = n || ''; $(id).classList.toggle('hot', !!hot && n > 0); };
+  set('nPay', D.ss.filter(s => !s.verified).length);
+  set('nPend', pendingCases().length, true);
+  set('nAlert', openAlerts().length, true);
+  set('nCase', D.cases.length);
+}
+const head = (t, sub) => `<div class="top"><h2>${t}</h2><small>${sub || ''}</small><span class="sp"></span><span class="live">Live</span></div>`;
+const caseLabel = o => `<b>${esc(o.customer || '–')}</b><span class="sub mono">${esc(o.code || '')}</span>`;
+
+/* ---------------- charts (single-series bars, hover tooltip) ---------------- */
+function bars(data, { h = 180, fmt = v => v } = {}) {
+  const W = 640, pad = { l: 34, r: 8, t: 10, b: 28 }, iw = W - pad.l - pad.r, ih = h - pad.t - pad.b;
+  const max = Math.max(1, ...data.map(d => d.v)), step = Math.pow(10, Math.floor(Math.log10(max))), top = Math.ceil(max / step) * step;
+  const bw = iw / data.length, w = Math.max(4, Math.min(34, bw - 6));
+  const grid = [0, .5, 1].map(f => { const y = pad.t + ih - f * ih; return `<line x1="${pad.l}" x2="${W - pad.r}" y1="${y}" y2="${y}" stroke="var(--line)"/><text x="${pad.l - 6}" y="${y + 4}" text-anchor="end" font-size="11" fill="var(--mute)">${Math.round(top * f)}</text>`; }).join('');
+  const every = Math.ceil(data.length / 10);
+  const rects = data.map((d, i) => {
+    const x = pad.l + i * bw + (bw - w) / 2, bh = d.v ? Math.max(2, d.v / top * ih) : 0, y = pad.t + ih - bh;
+    const path = bh ? `M${x},${y + bh}V${y + Math.min(4, bh)}Q${x},${y} ${x + Math.min(4, w / 2)},${y}H${x + w - Math.min(4, w / 2)}Q${x + w},${y} ${x + w},${y + Math.min(4, bh)}V${y + bh}Z` : '';
+    return `<g class="b" data-tip="${esc(d.label)}: ${esc(fmt(d.v))}"><rect x="${pad.l + i * bw}" y="${pad.t}" width="${bw}" height="${ih}" fill="transparent"/>${path ? `<path d="${path}" fill="var(--s1)"/>` : ''}
+      ${i % every === 0 ? `<text x="${x + w / 2}" y="${h - 8}" text-anchor="middle" font-size="11" fill="var(--mute)">${esc(d.short || d.label)}</text>` : ''}</g>`;
+  }).join('');
+  return `<div class="chart"><svg viewBox="0 0 ${W} ${h}" role="img" aria-label="bar chart">${grid}${rects}</svg><div class="tip"></div></div>`;
+}
+function hbars(data, fmt = v => v) {
+  if (!data.length) return '<div class="empty">Abhi data nahi</div>';
+  const max = Math.max(1, ...data.map(d => d.v));
+  return '<div style="display:grid;gap:8px">' + data.map(d => `<div class="hb" data-tip="${esc(d.label)}: ${esc(fmt(d.v))}" style="display:grid;grid-template-columns:120px 1fr 52px;gap:8px;align-items:center;font-size:13px">
+    <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(d.label)}</span>
+    <span style="height:14px;background:var(--zone);border-radius:4px;overflow:hidden"><span style="display:block;height:100%;width:${(d.v / max * 100).toFixed(1)}%;background:var(--s1);border-radius:0 4px 4px 0"></span></span>
+    <b class="num" style="text-align:right">${esc(fmt(d.v))}</b></div>`).join('') + '</div>';
+}
+function wireTips(root) {
+  root.querySelectorAll('.chart').forEach(ch => {
+    const tip = ch.querySelector('.tip');
+    ch.querySelectorAll('.b').forEach(g => {
+      g.addEventListener('mousemove', e => { const r = ch.getBoundingClientRect(); tip.textContent = g.dataset.tip; tip.style.left = (e.clientX - r.left) + 'px'; tip.style.top = (e.clientY - r.top) + 'px'; tip.style.opacity = 1; });
+      g.addEventListener('mouseleave', () => tip.style.opacity = 0);
+    });
+  });
+  root.querySelectorAll('.hb').forEach(x => x.title = x.dataset.tip);
+}
+
+/* ---------------- views ---------------- */
+function overview() {
+  const m = thisMonth();
+  const casesM = D.cases.filter(c => monthKey(c.created) === m);
+  const ssM = D.ss.filter(s => monthKey(s.at) === m), amtM = ssM.reduce((a, s) => a + (+s.amount || 0), 0);
+  const pend = pendingCases(), al = openAlerts(), hi = al.filter(a => a.sev === 'high').length;
+  const unver = D.ss.filter(s => !s.verified);
+  const days = [...Array(14)].map((_, i) => { const d = new Date(); d.setDate(d.getDate() - 13 + i); const k = d.toISOString().slice(0, 10); return { k, label: d.toLocaleDateString('en-GB', { day: '2-digit', month: 'short' }), short: d.getDate() + '', v: 0 }; });
+  D.cases.forEach(c => { const x = days.find(d => d.k === (c.created || '').slice(0, 10)); if (x) x.v++; });
+  const staffCount = {}; casesM.forEach(c => { staffCount[c.createdByName || '?'] = (staffCount[c.createdByName || '?'] || 0) + 1; });
+  const staffData = Object.entries(staffCount).map(([label, v]) => ({ label, v })).sort((a, b) => b.v - a.v).slice(0, 8);
+  const recent = D.logs.filter(l => !['logout'].includes(l.type)).slice(0, 10);
+  $('main').innerHTML = head('Overview', new Date().toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })) + `
+  <div class="kpis">
+    <button class="kpi k1" data-go="cases"><span>Cases is mahine</span><b>${casesM.length}</b><small>total ${D.cases.length}</small></button>
+    <button class="kpi k2" data-go="payments"><span>Payment s.s is mahine</span><b>${Suite.inr(amtM)}</b><small>${ssM.length} screenshot</small></button>
+    <button class="kpi k3" data-go="pending"><span>Payment pending (bina s.s)</span><b>${pend.length}</b><small>${pend.filter(c => c.map && c.map.status === 'final').length} me drawing ban chuki</small></button>
+    <button class="kpi k4" data-go="alerts"><span>Open alerts</span><b>${al.length}</b><small>${hi} high</small></button>
+    <button class="kpi k5" data-go="payments"><span>Bank verify baaki</span><b>${unver.length}</b><small>${Suite.inr(unver.reduce((a, s) => a + (+s.amount || 0), 0))}</small></button>
+    <button class="kpi k6" data-go="staff"><span>Active staff</span><b>${D.users.filter(u => u.active !== false && u.role !== 'admin').length}</b><small>${D.users.length} login total</small></button>
+  </div>
+  <div class="g2">
+    <div class="card"><div class="hd"><h3>Naye cases – pichhle 14 din</h3></div><div class="bd">${bars(days, { fmt: v => v + ' case' })}</div></div>
+    <div class="card"><div class="hd"><h3>Staff-wise cases (is mahine)</h3></div><div class="bd">${hbars(staffData, v => v + ' case')}</div></div>
+  </div>
+  <div class="g2">
+    <div class="card"><div class="hd"><h3>Open alerts</h3><span class="sp"></span><button class="sm" data-go="alerts">Sab dekhein</button></div><div class="bd feed">${al.slice(0, 7).map(feedRow).join('') || '<div class="empty" style="display:block">Koi open alert nahi 👍</div>'}</div></div>
+    <div class="card"><div class="hd"><h3>Abhi ki activity</h3><span class="sp"></span><button class="sm" data-go="activity">Poora log</button></div><div class="bd feed">${recent.map(feedRow).join('') || '<div class="empty" style="display:block">Abhi kuch nahi</div>'}</div></div>
+  </div>`;
+  $('main').querySelectorAll('[data-go]').forEach(b => b.onclick = () => go(b.dataset.go));
+  wireTips($('main'));
+}
+function feedRow(l) {
+  const dot = l.alert ? (l.sev === 'high' ? 'crit' : 'warn') : /ss_uploaded|final|join/.test(l.type) ? 'good' : 'info';
+  return `<div><span class="dot ${dot}"></span><div><b>${esc(TYPE[l.type] || l.type)}</b> · ${esc(l.byName)} <span class="sub">${esc(l.customer ? l.customer + ' · ' : '')}${esc(l.detail || '')}</span></div><span class="t">${esc(Suite.fmtDT(l.at))}</span></div>`;
+}
+
+function payments() {
+  const f = FILT; f.q = f.q || ''; f.flag = f.flag || ''; f.month = f.month || '';
+  const months = [...new Set(D.ss.map(s => monthKey(s.at)))].sort().reverse();
+  let list = D.ss.filter(s => {
+    if (f.month && monthKey(s.at) !== f.month) return false;
+    if (f.flag === 'unverified' && s.verified) return false;
+    if (f.flag === 'verified' && !s.verified) return false;
+    if (f.flag && !['unverified', 'verified'].includes(f.flag) && !(s.flags || []).includes(f.flag)) return false;
+    if (f.q) { const t = [s.customer, s.code, s.utr, s.byName, s.payeeUpi, s.payerUpi, s.payerName, s.amount].join(' ').toLowerCase(); if (!t.includes(f.q.toLowerCase())) return false; }
+    return true;
+  });
+  const total = list.reduce((a, s) => a + (+s.amount || 0), 0);
+  $('main').innerHTML = head('Payment screenshots', 'har s.s ka UTR – apne bank statement se milaayein aur "Bank OK" tick karein') + `
+  <div class="card"><div class="hd filters">
+    <input type="search" id="fq" placeholder="UTR, customer, code, staff, UPI…" value="${esc(f.q)}">
+    <select id="fflag"><option value="">Sab</option><option value="unverified">Bank verify baaki</option><option value="verified">Bank verified</option>${Object.entries(FLAG).map(([k, v]) => `<option value="${k}">${v[1]}</option>`).join('')}</select>
+    <select id="fmonth"><option value="">Saare mahine</option>${months.map(m => `<option>${m}</option>`).join('')}</select>
+    <span class="sp"></span><b>${list.length} s.s · ${Suite.inr(total)}</b><button id="csv">CSV download</button></div>
+    <div class="tw"><table><thead><tr><th></th><th>Upload</th><th>Staff</th><th>Case</th><th class="num">Amount</th><th>UTR / Ref</th><th>UPI · App</th><th>Payment date</th><th>Flags</th><th>Bank OK</th></tr></thead><tbody>
+    ${list.map(s => `<tr><td><img class="thumb" src="${esc(s.thumb)}" alt="s.s" data-ss="${esc(s.id)}"></td>
+      <td>${esc(Suite.fmtDT(s.at))}</td><td>${esc(s.byName)}</td><td>${caseLabel(s)}</td>
+      <td class="num"><b>${Suite.inr(s.amount)}</b></td><td class="mono">${esc(s.utr)}${s.txnId ? `<span class="sub">${esc(s.txnId)}</span>` : ''}</td>
+      <td>${esc(s.payeeUpi || s.payerUpi || '–')}<span class="sub">${esc(s.app || '')} · ${esc(s.payerName || '')}</span></td>
+      <td>${esc(s.payDate || '–')}${s.payDate ? `<span class="sub">${daysBetween(s.payDate, s.at)} din pehle</span>` : ''}</td>
+      <td>${(s.flags || []).map(x => `<span class="pill ${(FLAG[x] || ['p-mute'])[0]}">${esc((FLAG[x] || [, x])[1])}</span>`).join('') || '<span class="pill p-good">OK</span>'}</td>
+      <td><label style="display:flex;gap:6px;align-items:center;color:var(--ink);font-weight:500"><input type="checkbox" data-ver="${esc(s.id)}" ${s.verified ? 'checked' : ''} style="min-height:0;width:18px;height:18px"> ${s.verified ? esc(Suite.fmtD(s.verifiedAt)) : ''}</label></td></tr>`).join('')}
+    </tbody></table>${list.length ? '' : '<div class="empty">Koi s.s nahi mila</div>'}</div></div>`;
+  $('fq').oninput = e => { f.q = e.target.value; paint(true); };
+  $('fflag').value = f.flag; $('fflag').onchange = e => { f.flag = e.target.value; paint(true); };
+  $('fmonth').value = f.month; $('fmonth').onchange = e => { f.month = e.target.value; paint(true); };
+  $('csv').onclick = () => csv('payment_ss', ['Upload', 'Staff', 'Customer', 'Property code', 'Amount', 'UTR', 'Txn ID', 'UPI', 'App', 'Payer', 'Payee', 'Payment date', 'Flags', 'Bank verified'],
+    list.map(s => [s.at, s.byName, s.customer, s.code, s.amount, "'" + s.utr, s.txnId, s.payeeUpi || s.payerUpi, s.app, s.payerName, s.payeeName, s.payDate, (s.flags || []).join(' '), s.verified ? 'yes' : '']));
+  wireSs();
+}
+function daysBetween(d, at) { const a = new Date(d + 'T12:00:00'), b = new Date(at); return Math.max(0, Math.floor((b - a) / 86400000)); }
+function wireSs() {
+  $('main').querySelectorAll('[data-ss]').forEach(i => i.onclick = () => viewSs(i.dataset.ss));
+  $('main').querySelectorAll('[data-ver]').forEach(cb => cb.onchange = async () => {
+    const s = D.ss.find(x => x.id === cb.dataset.ver);
+    await Suite.db.collection('screenshots').doc(s.id).update({ verified: cb.checked, verifiedAt: cb.checked ? Suite.nowISO() : '', verifiedBy: Suite.me.name });
+    if (cb.checked) Suite.log('ss_verified', { caseId: s.caseId, code: s.code, customer: s.customer, detail: `UTR ${s.utr} bank statement se verify (${Suite.inr(s.amount)})` });
+  });
+}
+async function viewSs(id) {
+  const s = D.ss.find(x => x.id === id); if (!s) return;
+  $('ssBody').innerHTML = `<div style="display:flex;justify-content:space-between;gap:10px"><h3>${esc(s.customer)} · ${esc(s.code)}</h3><button onclick="this.closest('dialog').close()">Band karein</button></div>
+   <div class="ssview"><div><img id="ssBig" alt="payment screenshot" src="${esc(s.thumb)}"><p class="sub" id="ssLoad">Poori image load ho rahi hai…</p></div>
+   <dl class="kv"><dt>Amount</dt><dd><b>${Suite.inr(s.amount)}</b></dd><dt>UTR / Ref</dt><dd class="mono">${esc(s.utr)}</dd><dt>Txn ID</dt><dd class="mono">${esc(s.txnId || '–')}</dd>
+   <dt>App · Status</dt><dd>${esc(s.app)} · ${esc(s.status)}</dd><dt>Payer</dt><dd>${esc(s.payerName || '–')} ${esc(s.payerUpi || '')}</dd><dt>Payee</dt><dd>${esc(s.payeeName || '–')} ${esc(s.payeeUpi || '')}</dd>
+   <dt>Payment date</dt><dd>${esc(s.payDate || '–')} ${esc(s.payTime || '')}</dd><dt>Upload</dt><dd>${esc(s.byName)} · ${esc(Suite.fmtDT(s.at))}</dd><dt>File</dt><dd class="mono">${esc(s.fileName)}</dd>
+   <dt>AI fake risk</dt><dd>${s.tamperRisk || 0}% ${(s.tamperSigns || []).map(x => `<span class="pill p-warn">${esc(x)}</span>`).join('')}</dd>
+   <dt>File metadata</dt><dd>${(s.meta || []).length ? s.meta.map(x => `<span class="pill p-crit">${esc(x)}</span>`).join('') : 'saaf'}</dd>
+   <dt>Notes</dt><dd>${(s.notes || []).map(x => `<span class="pill p-warn">${esc(x)}</span>`).join('') || '–'}</dd>
+   <dt>Bank verified</dt><dd>${s.verified ? '✓ ' + esc(Suite.fmtDT(s.verifiedAt)) + ' (' + esc(s.verifiedBy || '') + ')' : 'Abhi nahi'}</dd></dl></div>`;
+  $('ssDlg').showModal();
+  try { const d = await Suite.db.collection('ssimg').doc(id).get(); if (d.exists) { $('ssBig').src = d.data().img; } $('ssLoad').remove(); } catch (e) { $('ssLoad').textContent = 'Image load nahi hui: ' + e.message; }
+}
+
+function pending() {
+  const list = pendingCases().sort((a, b) => ((a.noSs || {}).at || '').localeCompare((b.noSs || {}).at || ''));
+  const cleared = D.cases.filter(c => c.payState === 'cleared').slice(0, 30);
+  $('main').innerHTML = head('Payment pending', 'in cases me s.s nahi aaya, staff ne reason de kar kaam kiya – paisa lena baaki') + `
+  <div class="card"><div class="hd"><h3>${list.length} case pending</h3><span class="sp"></span><button id="csvP">CSV</button></div><div class="tw"><table><thead><tr><th>Since</th><th>Case</th><th>Staff</th><th>Reason</th><th>Drawing</th><th></th></tr></thead><tbody>
+  ${list.map(c => { const d = daysSince((c.noSs || {}).at); return `<tr><td><b>${d} din</b><span class="sub">${esc(Suite.fmtDT((c.noSs || {}).at))}</span>${d > 5 ? '<span class="pill p-crit">5+ din</span>' : ''}</td><td>${caseLabel(c)}</td><td>${esc((c.noSs || {}).byName || c.createdByName)}</td>
+    <td>${esc((c.noSs || {}).reason)}</td><td>${c.map && c.map.status === 'final' ? '<span class="pill p-warn">Map ban gaya</span>' : '<span class="pill p-mute">Map nahi</span>'}${c.keyplan && c.keyplan.status === 'final' ? '<span class="pill p-warn">Keyplan</span>' : ''}${c.joined ? '<span class="pill p-crit">Join ho gaya</span>' : ''}</td>
+    <td><button class="sm" data-clear="${esc(c.id)}">Payment mil gaya – clear</button></td></tr>`; }).join('')}
+  </tbody></table>${list.length ? '' : '<div class="empty">Koi payment pending nahi 👍</div>'}</div></div>
+  <div class="card"><div class="hd"><h3>Admin ne clear kiye (bina s.s)</h3></div><div class="tw"><table><thead><tr><th>Case</th><th>Note</th><th>Kab</th></tr></thead><tbody>
+  ${cleared.map(c => `<tr><td>${caseLabel(c)}</td><td>${esc(c.clearNote || '')}</td><td>${esc(Suite.fmtDT(c.clearedAt))}</td></tr>`).join('')}</tbody></table>${cleared.length ? '' : '<div class="empty">–</div>'}</div></div>`;
+  $('main').querySelectorAll('[data-clear]').forEach(b => b.onclick = async () => {
+    const c = D.cases.find(x => x.id === b.dataset.clear);
+    const note = await ask('Payment clear karein?', `${c.customer} (${c.code}) – kaise mila? (jaise cash / bank UTR number)`, true); if (!note) return;
+    await Suite.db.collection('cases').doc(c.id).update({ payState: 'cleared', clearNote: note.trim(), clearedAt: Suite.nowISO(), clearedBy: Suite.me.name, updated: Suite.nowISO() });
+    Suite.log('pay_cleared', { caseId: c.id, code: c.code, customer: c.customer, detail: 'Admin ne payment clear kiya: ' + note.trim() });
+  });
+  $('csvP').onclick = () => csv('payment_pending', ['Since', 'Customer', 'Code', 'Staff', 'Reason', 'Map final', 'Joined'], list.map(c => [(c.noSs || {}).at, c.customer, c.code, (c.noSs || {}).byName, (c.noSs || {}).reason, c.map && c.map.status === 'final' ? 'yes' : '', c.joined ? 'yes' : '']));
+}
+
+function alerts() {
+  const f = FILT; f.show = f.show || 'open'; f.type = f.type || '';
+  const all = D.logs.filter(l => l.alert);
+  const types = [...new Set(all.map(l => l.type))];
+  const list = all.filter(l => (f.show === 'all' || !l.ack) && (!f.type || l.type === f.type));
+  $('main').innerHTML = head('Alerts', 'duplicate s.s, fake/AI s.s, purane s.s, bina s.s kaam, final ke baad edit, multiple editing') + `
+  <div class="card"><div class="hd filters"><select id="fshow"><option value="open">Sirf open</option><option value="all">Sab (dekhe hue bhi)</option></select>
+    <select id="ftype"><option value="">Har type</option>${types.map(t => `<option value="${esc(t)}">${esc(TYPE[t] || t)}</option>`).join('')}</select><span class="sp"></span>
+    ${list.some(l => !l.ack) ? '<button id="ackAll">Sab "dekh liya"</button>' : ''}</div>
+    <div class="tw"><table><thead><tr><th>Level</th><th>Kya hua</th><th>Kab</th><th>Staff</th><th>Case</th><th>Detail</th><th></th></tr></thead><tbody>
+    ${list.map(l => `<tr><td>${sevPill(l.sev)}</td><td><b>${esc(TYPE[l.type] || l.type)}</b></td><td>${esc(Suite.fmtDT(l.at))}</td><td>${esc(l.byName)}</td><td>${caseLabel(l)}</td>
+      <td>${esc(l.detail)}${l.diff && Object.keys(l.diff).length ? '<div class="diff">' + Object.entries(l.diff).map(([k, v]) => `${esc(k)}: <s>${esc(v[0] || '–')}</s> → <b>${esc(v[1] || '–')}</b>`).join('<br>') + '</div>' : ''}${l.ssId ? ` <button class="sm" data-ss2="${esc(l.ssId)}">S.s dekhein</button>` : ''}</td>
+      <td>${l.ack ? `<span class="sub">dekha · ${esc(Suite.fmtD(l.ackAt))}</span>` : `<button class="sm" data-ack="${esc(l.id)}">Dekh liya</button>`}</td></tr>`).join('')}
+    </tbody></table>${list.length ? '' : '<div class="empty">Koi alert nahi 👍</div>'}</div></div>`;
+  $('fshow').value = f.show; $('fshow').onchange = e => { f.show = e.target.value; paint(true); };
+  $('ftype').value = f.type; $('ftype').onchange = e => { f.type = e.target.value; paint(true); };
+  const ack = ids => Promise.all(ids.map(id => Suite.db.collection('logs').doc(id).update({ ack: true, ackAt: Suite.nowISO(), ackBy: Suite.me.name })));
+  $('main').querySelectorAll('[data-ack]').forEach(b => b.onclick = () => ack([b.dataset.ack]));
+  $('main').querySelectorAll('[data-ss2]').forEach(b => b.onclick = () => viewSs(b.dataset.ss2));
+  if ($('ackAll')) $('ackAll').onclick = async () => { if (await ask('Sab alerts "dekh liya"?', list.filter(l => !l.ack).length + ' alert band ho jayenge (record rahega).')) ack(list.filter(l => !l.ack).map(l => l.id)); };
+}
+
+function activity() {
+  const f = FILT; f.q = f.q || ''; f.who = f.who || ''; f.type = f.type || ''; f.from = f.from || ''; f.to = f.to || '';
+  const types = [...new Set(D.logs.map(l => l.type))];
+  const list = D.logs.filter(l => (!f.who || l.by === f.who) && (!f.type || l.type === f.type) && (!f.from || l.at >= f.from) && (!f.to || l.at.slice(0, 10) <= f.to)
+    && (!f.q || [l.customer, l.code, l.detail, l.byName].join(' ').toLowerCase().includes(f.q.toLowerCase())));
+  $('main').innerHTML = head('Activity log', 'kis staff ne kab kaun sa map / keyplan / join / download kiya') + `
+  <div class="card"><div class="hd filters"><input type="search" id="aq" placeholder="customer, code, detail…" value="${esc(f.q)}">
+   <select id="awho"><option value="">Sab staff</option>${D.users.map(u => `<option value="${esc(u.uid)}">${esc(u.name)}</option>`).join('')}</select>
+   <select id="atype"><option value="">Har kaam</option>${types.map(t => `<option value="${esc(t)}">${esc(TYPE[t] || t)}</option>`).join('')}</select>
+   <label style="margin:0">From <input type="date" id="afrom" value="${esc(f.from)}"></label><label style="margin:0">To <input type="date" id="ato" value="${esc(f.to)}"></label>
+   <span class="sp"></span><b>${list.length}</b><button id="csvA">CSV</button></div>
+   <div class="tw"><table><thead><tr><th>Kab</th><th>Staff</th><th>Kaam</th><th>Case</th><th>Detail</th></tr></thead><tbody>
+   ${list.slice(0, 600).map(l => `<tr><td style="white-space:nowrap">${esc(Suite.fmtDT(l.at))}</td><td>${esc(l.byName)}</td><td>${l.alert ? sevPill(l.sev) : ''}${esc(TYPE[l.type] || l.type)}</td><td>${l.code || l.customer ? caseLabel(l) : '–'}</td>
+     <td>${esc(l.detail)}${l.fields && (l.type || '').includes('download') ? `<span class="sub">${esc([l.fields.customer, l.fields.address, l.fields.docArea || l.fields.area].filter(Boolean).join(' · '))}</span>` : ''}</td></tr>`).join('')}
+   </tbody></table>${list.length ? '' : '<div class="empty">Kuch nahi mila</div>'}</div></div>`;
+  $('aq').oninput = e => { f.q = e.target.value; paint(true); };
+  [['awho', 'who'], ['atype', 'type'], ['afrom', 'from'], ['ato', 'to']].forEach(([id, k]) => { $(id).value = f[k]; $(id).onchange = e => { f[k] = e.target.value; paint(true); }; });
+  $('csvA').onclick = () => csv('activity', ['At', 'Staff', 'Type', 'Customer', 'Code', 'Detail', 'Alert'], list.map(l => [l.at, l.byName, TYPE[l.type] || l.type, l.customer, l.code, l.detail, l.alert ? l.sev : '']));
+}
+
+function cases() {
+  const f = FILT; f.q = f.q || ''; f.pay = f.pay || '';
+  const PS = { none: ['p-crit', 'S.s nahi'], paid: ['p-good', 'Paid'], reason: ['p-warn', 'Pending (reason)'], cleared: ['p-good', 'Admin clear'], legacy: ['p-mute', 'Purana'] };
+  const editN = {}; D.logs.forEach(l => { if (['edit_after_final', 'multi_edit'].includes(l.type)) editN[l.caseId] = (editN[l.caseId] || 0) + 1; });
+  const list = D.cases.filter(c => (!f.pay || c.payState === f.pay) && (!f.q || [c.customer, c.code, c.createdByName].join(' ').toLowerCase().includes(f.q.toLowerCase())));
+  const part = p => p && p.status === 'final' ? `<span class="pill p-good">${esc(Suite.fmtD(p.saved))}</span><span class="sub">${esc(p.savedByName || '')}</span>` : '<span class="pill p-mute">–</span>';
+  $('main').innerHTML = head('Cases', 'har case ka poora hisaab') + `
+  <div class="card"><div class="hd filters"><input type="search" id="cq" placeholder="customer, code, staff…" value="${esc(f.q)}">
+   <select id="cpay"><option value="">Har payment</option>${Object.entries(PS).map(([k, v]) => `<option value="${k}">${v[1]}</option>`).join('')}</select><span class="sp"></span><b>${list.length}</b><button id="csvC">CSV</button></div>
+   <div class="tw"><table><thead><tr><th>Case</th><th>Staff · upload</th><th>Payment</th><th class="num">Amount</th><th>Map</th><th>Keyplan</th><th>Join</th><th>Edits</th></tr></thead><tbody>
+   ${list.map(c => `<tr><td>${caseLabel(c)}</td><td>${esc(c.createdByName)}<span class="sub">${esc(Suite.fmtDT(c.created))}</span></td>
+     <td><span class="pill ${(PS[c.payState] || PS.none)[0]}">${(PS[c.payState] || PS.none)[1]}</span>${(c.ssFlags || []).filter(x => FLAG[x] && x !== 'no_upi').map(x => `<span class="pill ${FLAG[x][0]}">${FLAG[x][1]}</span>`).join('')}</td>
+     <td class="num">${c.ssTotal ? Suite.inr(c.ssTotal) : '–'}<span class="sub">${(c.ssIds || []).length} s.s</span></td>
+     <td>${part(c.map)}</td><td>${part(c.keyplan)}</td><td>${c.joined ? `<span class="pill p-good">${esc(Suite.fmtD(c.joined.at))}</span><span class="sub">${esc(c.joined.byName || '')}</span>` : '–'}</td>
+     <td>${editN[c.id] ? `<span class="pill p-warn">${editN[c.id]} edit</span>` : '–'}</td></tr>`).join('')}
+   </tbody></table>${list.length ? '' : '<div class="empty">Koi case nahi</div>'}</div></div>`;
+  $('cq').oninput = e => { f.q = e.target.value; paint(true); };
+  $('cpay').value = f.pay; $('cpay').onchange = e => { f.pay = e.target.value; paint(true); };
+  $('csvC').onclick = () => csv('cases', ['Created', 'Staff', 'Customer', 'Code', 'Payment', 'Amount', 'S.s', 'Map final', 'Keyplan final', 'Joined'],
+    list.map(c => [c.created, c.createdByName, c.customer, c.code, c.payState, c.ssTotal, (c.ssIds || []).length, c.map && c.map.saved || '', c.keyplan && c.keyplan.saved || '', c.joined ? c.joined.at : '']));
+}
+
+function staff() {
+  const n = {}; D.cases.forEach(c => { n[c.createdBy] = (n[c.createdBy] || 0) + 1; });
+  const al = {}; openAlerts().forEach(l => { al[l.by] = (al[l.by] || 0) + 1; });
+  $('main').innerHTML = head('Staff & logins', 'staff ka login aap banate ho – wahi email/password unko de do') + `
+  <div class="card"><div class="hd"><h3>Naya staff login banayein</h3></div><div class="bd"><form class="form" id="nf">
+    <div><label for="nName">Naam</label><input id="nName" required></div><div><label for="nEmail">Email (login ID)</label><input id="nEmail" type="email" required></div>
+    <div><label for="nPass">Password (min 6)</label><input id="nPass" required minlength="6"></div>
+    <div><label for="nRole">Role</label><select id="nRole"><option value="staff">Staff</option><option value="admin">Admin</option></select></div>
+    <div><button class="pri" id="nBtn">Login banayein</button></div></form><div class="msg" id="nMsg"></div></div></div>
+  <div class="card"><div class="hd"><h3>${D.users.length} login</h3></div><div class="tw"><table><thead><tr><th>Naam</th><th>Email</th><th>Role</th><th>Status</th><th>Last login</th><th class="num">Cases</th><th class="num">Open alerts</th><th></th></tr></thead><tbody>
+  ${D.users.map(u => `<tr><td><b>${esc(u.name)}</b></td><td>${esc(u.email)}</td><td>${u.role === 'admin' ? '<span class="pill p-info">Admin</span>' : 'Staff'}</td>
+    <td>${u.active === false ? '<span class="pill p-crit">Band</span>' : '<span class="pill p-good">Active</span>'}</td><td>${esc(Suite.fmtDT(u.lastLogin))}</td><td class="num">${n[u.uid] || 0}</td><td class="num">${al[u.uid] || 0}</td>
+    <td>${u.uid === Suite.user.uid ? '<span class="sub">aap</span>' : `<button class="sm" data-tog="${esc(u.uid)}">${u.active === false ? 'Chalu karein' : 'Band karein'}</button> <button class="sm" data-reset="${esc(u.email)}">Password reset email</button>`}</td></tr>`).join('')}
+  </tbody></table></div></div>`;
+  $('nf').onsubmit = async e => {
+    e.preventDefault(); const m = $('nMsg'); m.className = 'msg'; m.textContent = 'Bana rahe hain…'; $('nBtn').disabled = true;
+    const name = $('nName').value.trim(), email = $('nEmail').value.trim(), pass = $('nPass').value, role = $('nRole').value;
+    try {
+      const sec = firebase.apps.find(a => a.name === 'staffMaker') || firebase.initializeApp(window.UE_FIREBASE_CONFIG, 'staffMaker');
+      const cred = await sec.auth().createUserWithEmailAndPassword(email, pass);
+      await Suite.db.collection('users').doc(cred.user.uid).set({ name, email, role, active: true, created: Suite.nowISO(), createdBy: Suite.user.uid });
+      await sec.auth().signOut();
+      Suite.log('staff_created', { detail: `${role === 'admin' ? 'Admin' : 'Staff'} login banaya: ${name} (${email})` });
+      m.className = 'msg ok'; m.textContent = `✓ ${name} ka login ban gaya. Unko ye do: ${email} / ${pass}`;
+      $('nf').reset(); await loadUsers(); const keep = m.textContent; paint(true); $('nMsg').className = 'msg ok'; $('nMsg').textContent = keep;
+    } catch (er) {
+      m.className = 'msg err'; m.textContent = er.code === 'auth/email-already-in-use' ? 'Ye email pehle se registered hai.' : er.code === 'auth/weak-password' ? 'Password kam se kam 6 akshar.' : (er.message || String(er));
+    } finally { $('nBtn').disabled = false; }
+  };
+  $('main').querySelectorAll('[data-tog]').forEach(b => b.onclick = async () => {
+    const u = D.users.find(x => x.uid === b.dataset.tog), on = u.active === false;
+    if (!(await ask(on ? 'Login chalu karein?' : 'Login band karein?', `${u.name} ${on ? 'phir se login kar payega.' : 'ab login nahi kar payega (purana record rahega).'}`))) return;
+    await Suite.db.collection('users').doc(u.uid).update({ active: on });
+    Suite.log('staff_status', { detail: `${u.name} ka login ${on ? 'chalu' : 'band'} kiya` });
+    await loadUsers(); paint(true);
+  });
+  $('main').querySelectorAll('[data-reset]').forEach(b => b.onclick = async () => {
+    try { await Suite.auth.sendPasswordResetEmail(b.dataset.reset); b.textContent = 'Email bhej diya ✓'; b.disabled = true; } catch (e) { b.textContent = 'Nahi gaya: ' + e.message; }
+  });
+}
+
+function verify() {
+  $('main').innerHTML = head('PDF verify', 'koi joined PDF aaye to yahan daal kar check karein – ye isi software se nikli hai ya baad me edit hui') + `
+  <div class="card"><div class="bd"><div class="vdrop" id="vd" tabindex="0" role="button"><b style="font-family:'Space Grotesk'">PDF yahan daalein</b><br><span class="sub">file ka fingerprint (SHA-256) record se milaya jayega – file kahin upload nahi hoti</span><input type="file" id="vf" accept="application/pdf" hidden></div>
+  <div id="vr" style="margin-top:14px"></div></div></div>`;
+  const run = async f => {
+    $('vr').innerHTML = 'Check ho raha hai…';
+    const h = await Suite.sha256(f);
+    const hits = D.logs.filter(l => l.hash === h);
+    const caseHit = D.cases.find(c => (c.joined && c.joined.hash === h) || (c.map && c.map.hash === h) || (c.keyplan && c.keyplan.hash === h));
+    let docId = ''; try { const t = new TextDecoder('latin1').decode(new Uint8Array(await f.arrayBuffer())); const m = t.match(/UE&A Doc ([A-Za-z0-9_-]+)/); docId = m ? m[1] : ''; } catch (e) {}
+    const byDoc = docId ? D.logs.find(l => l.docId === docId) : null;
+    if (hits.length || caseHit) {
+      const l = hits[0] || {};
+      $('vr').innerHTML = `<div class="pill p-good" style="font-size:14px;padding:6px 10px">Asli – bina badlav ke</div><dl class="kv" style="margin-top:10px"><dt>Case</dt><dd>${esc((caseHit || l).customer)} · ${esc((caseHit || l).code)}</dd><dt>Kisne</dt><dd>${esc(l.byName || '')}</dd><dt>Kab</dt><dd>${esc(Suite.fmtDT(l.at))}</dd><dt>Fingerprint</dt><dd class="mono">${h}</dd></dl>`;
+    } else if (byDoc) {
+      $('vr').innerHTML = `<div class="pill p-crit" style="font-size:14px;padding:6px 10px">Edit hui hai!</div><p>Is PDF par Doc ID <b class="mono">${esc(docId)}</b> hai – ye ${esc(byDoc.customer)} (${esc(byDoc.code)}) ke liye ${esc(byDoc.byName)} ne ${esc(Suite.fmtDT(byDoc.at))} ko nikali thi, lekin file badal di gayi hai (fingerprint match nahi).</p><p class="mono sub">${h}</p>`;
+    } else $('vr').innerHTML = `<div class="pill p-warn" style="font-size:14px;padding:6px 10px">Record me nahi mili</div><p>Ye PDF is software ke join record me nahi hai (ya bahut purani hai / dusre software se bani hai).</p><p class="mono sub">${h}</p>`;
+  };
+  $('vd').onclick = () => $('vf').click();
+  $('vf').onchange = e => { if (e.target.files[0]) run(e.target.files[0]); };
+  $('vd').ondragover = e => e.preventDefault();
+  $('vd').ondrop = e => { e.preventDefault(); if (e.dataTransfer.files[0]) run(e.dataTransfer.files[0]); };
+}
+
+async function settings() {
+  if ($('setForm')) return;
+  $('main').innerHTML = head('Settings / API keys', 'yahan daali keys sab staff ke browser me apne aap aa jaati hain') + `
+  <div class="card"><div class="bd"><form class="form" id="setForm" style="grid-template-columns:1fr">
+   <div><label for="gk">Google Maps API key (Keyplan)</label><input id="gk" type="password" autocomplete="off" placeholder="AIza…"></div>
+   <div><label for="ak">Anthropic API key (s.s padhna, Map AI, 3D render)</label><input id="ak" type="password" autocomplete="off" placeholder="sk-ant-…"></div>
+   <div><label for="mdl">Claude model</label><select id="mdl"><option>claude-sonnet-5-5</option><option>claude-opus-5-5</option><option>claude-haiku-5-5</option></select></div>
+   <div style="display:flex;gap:8px"><button type="button" id="tst">Anthropic key check</button><button class="pri">Save</button></div></form><div class="msg" id="sMsg"></div>
+   <p class="sub">Google key ko Google Cloud me apni website ke domain (HTTP referrer) tak restrict karein aur budget alert lagayein.</p></div></div>`;
+  const c = await Suite.loadConfig().catch(() => ({}));
+  $('gk').value = c.gkey || ''; $('ak').value = c.akey || ''; $('mdl').value = c.model || Suite.model();
+  $('tst').onclick = async () => {
+    $('sMsg').textContent = 'Check…';
+    try { const r = await fetch('https://api.anthropic.com/v1/messages', { method: 'POST', headers: { 'content-type': 'application/json', 'x-api-key': $('ak').value.trim(), 'anthropic-version': '2023-06-01', 'anthropic-dangerous-direct-browser-access': 'true' }, body: JSON.stringify({ model: $('mdl').value, max_tokens: 5, messages: [{ role: 'user', content: 'Reply OK' }] }) });
+      const j = await r.json().catch(() => ({})); if (!r.ok) throw new Error((j.error && j.error.message) || r.status); $('sMsg').className = 'msg ok'; $('sMsg').textContent = '✓ Anthropic key chal rahi hai'; }
+    catch (e) { $('sMsg').className = 'msg err'; $('sMsg').textContent = '✗ ' + e.message; }
+  };
+  $('setForm').onsubmit = async e => {
+    e.preventDefault();
+    try { await Suite.saveConfig({ gkey: $('gk').value.trim(), akey: $('ak').value.trim(), model: $('mdl').value }); Suite.log('settings', { detail: 'API keys / model update' }); $('sMsg').className = 'msg ok'; $('sMsg').textContent = '✓ Save ho gaya'; }
+    catch (er) { $('sMsg').className = 'msg err'; $('sMsg').textContent = '✗ ' + er.message; }
+  };
+}
+
+function csv(name, head, rows) {
+  const q = v => { const s = String(v == null ? '' : v); return /[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; };
+  const t = '﻿' + [head, ...rows].map(r => r.map(q).join(',')).join('\n');
+  Suite.download(new Blob([t], { type: 'text/csv' }), name + '_' + new Date().toISOString().slice(0, 10) + '.csv');
+}
+}
+</script>
+</body>
+</html>

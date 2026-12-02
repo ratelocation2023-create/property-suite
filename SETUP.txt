@@ -1,0 +1,48 @@
+UE PROPERTY SUITE – LOGIN + PAYMENT S.S VERSION : SETUP
+=====================================================
+
+A. FIREBASE PROJECT (ek baar, ~10 min)
+  1. console.firebase.google.com → "Add project" → naam jaise "ue-property-suite"
+     (Daily Task Sheet wala project alag rakhein – data mix nahi hoga.)
+  2. Build → Authentication → Get started → Sign-in method → "Email/Password" → Enable → Save
+  3. Build → Firestore Database → Create database → location: asia-south1 (Mumbai) → "Production mode"
+  4. Firestore → Rules tab → is folder ki "firestore.rules" file ka poora text paste karein → Publish
+  5. Project settings (gear icon) → General → "Your apps" → Web (</>) icon → naam do → Register
+     Jo "firebaseConfig" dikhe uski values  shared/firebase-config.js  me paste karein.
+  6. Authentication → Settings → Authorized domains → "Add domain" → apni GitHub Pages domain
+     (jaise  ratelocation2023-create.github.io ) add karein.
+
+B. GITHUB PAGES PE DAALNA
+  1. Naya repo banayein (jaise "property-suite") → is folder ki saari files upload (shared folder ke saath).
+  2. Repo → Settings → Pages → Branch: main / root → Save. 1-2 min me link mil jayega.
+
+C. PEHLI BAAR KHOLNA
+  1. Link kholein → "Pehli baar setup – Admin account" dikhega → apna naam, email, password → bana dein.
+     (Sirf PEHLA account admin banta hai. Uske baad ye screen nahi aati.)
+  2. Upar "Admin dashboard" → Settings / keys → Anthropic key (s.s padhne ke liye ZAROORI) + Google Maps key → Save
+  3. Staff & logins → har staff ka naam, email, password → "Login banayein" → wahi email/password staff ko de dein.
+
+D. TESTING CHECKLIST (staff login se)
+  - Report daalo → row banegi. Wahi report dobara daalo → "property code pehle se hai" aana chahiye.
+  - Map/Keyplan button band (locked) dikhne chahiye.
+  - Payment s.s daalo → AI UTR/amount/date padhega → Save → Map/Keyplan khul jayenge.
+  - Wahi s.s doosre case me daalo → "Ye s.s already used hai…" aana chahiye.
+  - Bina UTR wala s.s → block.
+  - "S.s abhi nahi mila?" → reason → Submit → kaam khul jayega, admin ko "Payment pending" me dikhega.
+  - Map me customer + address + area + built-up badal kar download → laal popup → admin Alerts me "Multiple editing".
+  - Final map dobara khol kar badlav karke save → reason popup → admin Alerts me "Final ke baad edit".
+  Admin dashboard me sab Live dikhega (Overview, Payment s.s, Pending, Alerts, Activity, Cases).
+
+E. FREE PLAN (Firebase Spark) – kitna chalega
+  - Payment s.s compress hokar Firestore me jata hai (~150–300 KB). 1 GB free = lagbhag 3,000–5,000 s.s.
+  - Report PDF aur final Map/Keyplan PDF sirf us computer ke browser me rehte hain (Firebase pe nahi) –
+    isliye free plan me chalta hai. Doosre computer pe wahi case kholna ho to row me "report dobara jodein".
+  - Roz 50,000 reads / 20,000 writes free – normal office ke liye kaafi. Admin dashboard live hai (sirf badlav padhta hai).
+  - Usage dekhna: Firebase Console → Firestore → Usage.
+
+F. DHYAN DEIN
+  - API keys staff ke browser me bhi pahunchti hain (wahin se AI aur Google chalte hain). Google key ko
+    apni website domain tak restrict karein aur Google Cloud / Anthropic dono me budget limit lagayein.
+  - Fake / AI s.s ko software sirf "shak" ke saath flag karta hai – asli pakka check bank statement se
+    (Payment s.s → CSV download → UTR milaayein → "Bank OK" tick).
+  - Staff ko band karna: Staff & logins → "Band karein" (record rehta hai).

@@ -1,0 +1,504 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>UE Property Suite</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: workmanlike drafting-office register, one desk for every case
+   IDEA: the office case register – one ruled row per report, a payment stamp before any drawing
+   COLOUR and TYPE: cobalt title strip with brass rule; Space Grotesk + Inter */
+:root{color-scheme:light dark;--bg:light-dark(#f2f3f5,#0c0f14);--card:light-dark(#fff,#151a22);--ink:light-dark(#121722,#e7e9ee);--mute:light-dark(#667085,#98a2b3);--line:light-dark(#e3e6eb,#262d38);--zone:light-dark(#f6f7f9,#1a2029);--cob:#1d3557;--brass:#b08d57;
+--ok:light-dark(#0b6b3a,#7fe0a8);--okbg:light-dark(#ecf7f1,#10251a);--warn:light-dark(#7a5200,#e9c27a);--warnbg:light-dark(#fff8eb,#2a2414);--bad:light-dark(#9b1c1c,#f19a9a);--badbg:light-dark(#fdecec,#2c1414)}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Space Grotesk",Inter,sans-serif;margin:0}
+.strip{background:#0f1b2d;color:#fff;padding:12px max(3vw,16px);display:flex;align-items:center;gap:14px;flex-wrap:wrap;border-bottom:3px solid var(--brass)}
+.strip h1{font-size:22px;font-weight:600}.strip .sub{opacity:.8;font-size:14px}.strip .sp{flex:1}
+.strip button,.strip a.btn{background:transparent;color:#fff;border-color:#40506a}
+.chip{font-size:13px;border:1px solid #40506a;border-radius:20px;padding:4px 11px;white-space:nowrap}
+main{max-width:1280px;margin:0 auto;padding:18px max(2vw,12px);display:grid;gap:16px}
+.drop{border:2px dashed var(--line);border-radius:12px;padding:20px 16px;text-align:center;background:var(--card);cursor:pointer;transition:border-color .15s}
+.drop.over,.drop:hover{border-color:var(--cob)}
+.drop b{display:block;font:600 17px "Space Grotesk",Inter,sans-serif;margin-bottom:2px}.drop small{color:var(--mute)}
+.status{font-size:13.5px;color:var(--mute);min-height:1.3em;margin-top:8px}.status.err{color:var(--bad)}
+button,.btn{font:600 14px Inter,sans-serif;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:8px 13px;min-height:42px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px;text-decoration:none;white-space:nowrap}
+button.pri{background:var(--cob);color:#fff;border-color:var(--cob)}
+button.dang{background:#9b1c1c;color:#fff;border-color:#9b1c1c}
+button.amber{background:#8a5a00;color:#fff;border-color:#8a5a00}
+button.link{border:0;background:none;color:var(--mute);min-height:30px;padding:2px 4px;font-weight:500;text-decoration:underline;font-size:12.5px}
+button:disabled{opacity:.42;cursor:not-allowed}
+button:focus-visible,input:focus,textarea:focus{outline:2px solid var(--cob);outline-offset:1px}
+.reg{background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.reghead{display:flex;align-items:center;gap:12px;padding:12px 16px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.reghead h2{font-size:17px}.reghead small{color:var(--mute)}.reghead input{max-width:260px;min-height:38px;margin-left:auto}
+table{width:100%;border-collapse:collapse}
+th{font:500 12.5px Inter,sans-serif;color:var(--mute);text-align:left;padding:9px 12px;background:var(--zone);border-bottom:1px solid var(--line)}
+td{padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:middle}
+tr:last-child td{border-bottom:0}
+.cust b{display:block;font-size:15.5px}.cust small{color:var(--mute);font-size:12.5px;display:block}
+.st{display:block;font-size:12px;margin-top:3px;color:var(--mute)}.st.ok{color:var(--ok)}.st.warn{color:var(--warn)}.st.bad{color:var(--bad)}
+.tick{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--line);margin-right:5px}.ok .tick{background:var(--ok)}.warn .tick{background:#c98a00}.bad .tick{background:#c0392b}
+.badge{display:inline-block;font-size:11px;font-weight:600;border-radius:5px;padding:1px 6px;margin:2px 3px 0 0}
+.b-bad{background:var(--badbg);color:var(--bad)}.b-warn{background:var(--warnbg);color:var(--warn)}.b-ok{background:var(--okbg);color:var(--ok)}
+.empty{padding:34px 16px;text-align:center;color:var(--mute)}
+dialog{border:1px solid var(--line);border-radius:14px;background:var(--card);color:var(--ink);max-width:640px;width:calc(100% - 24px);padding:0}
+dialog::backdrop{background:#0009}
+.dlg{padding:18px 20px;display:grid;gap:12px}
+.dlg h2{font-size:19px}
+label{display:block;font-size:13px;font-weight:500;color:var(--mute);margin-bottom:3px}
+input,select,textarea{width:100%;font:inherit;font-size:16px;padding:8px 10px;border:1px solid var(--line);border-radius:7px;background:var(--card);color:var(--ink);min-height:42px}
+textarea{min-height:84px}
+.hint{font-size:12.5px;color:var(--mute)}
+.row{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;align-items:center}
+.note{border-radius:8px;padding:10px 12px;font-size:13.5px}
+.note.warn{background:var(--warnbg);color:var(--warn)}.note.bad{background:var(--badbg);color:var(--bad)}.note.ok{background:var(--okbg);color:var(--ok)}
+/* login */
+.auth{min-height:calc(100vh - 70px);display:grid;place-items:center;padding:20px}
+.authcard{background:var(--card);border:1px solid var(--line);border-radius:16px;width:100%;max-width:420px;overflow:hidden;box-shadow:0 10px 40px #0001}
+.authcard .top{background:linear-gradient(135deg,#1d3557,#0f1b2d);color:#fff;padding:22px;border-bottom:3px solid var(--brass)}
+.authcard .top h2{font-size:22px}.authcard .top p{margin:4px 0 0;opacity:.8;font-size:14px}
+.authcard form{padding:20px;display:grid;gap:12px}
+/* payment dialog */
+.sslist{display:grid;gap:8px}
+.ss{display:grid;grid-template-columns:72px 1fr;gap:12px;border:1px solid var(--line);border-radius:10px;padding:10px;background:var(--zone)}
+.ss img{width:72px;height:96px;object-fit:cover;border-radius:6px;border:1px solid var(--line);background:#fff}
+.ss .kv{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:6px 12px;font-size:13px}
+.ss .kv b{display:block;font-size:14px;color:var(--ink);word-break:break-all}.ss .kv span{color:var(--mute);font-size:11.5px}
+.ss .kv input{min-height:34px;font-size:14px;padding:4px 8px}
+.paydrop{border:2px dashed var(--line);border-radius:12px;padding:16px;text-align:center;cursor:pointer;background:var(--zone)}
+.paydrop.over,.paydrop:hover{border-color:var(--cob)}
+.or{display:flex;align-items:center;gap:10px;color:var(--mute);font-size:12.5px}.or:before,.or:after{content:"";flex:1;border-top:1px solid var(--line)}
+.spin{display:inline-block;width:14px;height:14px;border:2px solid var(--line);border-top-color:var(--cob);border-radius:50%;animation:sp .8s linear infinite;vertical-align:-2px;margin-right:6px}
+@keyframes sp{to{transform:rotate(360deg)}}
+@media(max-width:860px){
+  thead{display:none}tr{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:12px;border-bottom:1px solid var(--line)}
+  td{border:0;padding:0}td.cust,td.pay{grid-column:1/-1}td button{width:100%}
+}
+</style>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+<script src="shared/firebase-config.js"></script>
+<script src="shared/suite.js"></script>
+<script src="shared/report-extract.js"></script>
+<script src="shared/pay.js"></script>
+</head>
+<body>
+<header class="strip"><h1>UE Property Suite</h1><span class="sub">Report → Payment → Map · Keyplan · Join · 3D</span><span class="sp"></span>
+  <span id="who" class="chip" hidden></span><a class="btn" id="adminLink" href="admin.html" hidden>Admin dashboard</a><button type="button" id="outBtn" hidden>Logout</button></header>
+
+<div id="boot" class="auth"><p class="hint"><span class="spin"></span>Load ho raha hai…</p></div>
+
+<!-- login / first setup -->
+<div id="authView" class="auth" hidden>
+  <div class="authcard">
+    <div class="top"><h2 id="authT">Login</h2><p id="authP">Unique Engineering &amp; Associates – staff aur admin login</p></div>
+    <form id="loginForm">
+      <div id="setupName" hidden><label for="aName">Aapka naam</label><input id="aName" autocomplete="name"></div>
+      <div><label for="aEmail">Email</label><input id="aEmail" type="email" autocomplete="username" required></div>
+      <div><label for="aPass">Password</label><input id="aPass" type="password" autocomplete="current-password" required minlength="6"></div>
+      <div class="status err" id="authErr"></div>
+      <button class="pri" id="authBtn">Login</button>
+      <p class="hint" id="authHint" style="margin:0">Account admin banata hai. Password bhool gaye? Admin se reset karwayein.</p>
+    </form>
+  </div>
+</div>
+<div id="cfgView" class="auth" hidden><div class="authcard"><div class="top"><h2>Setup baaki hai</h2><p>Firebase config</p></div><div class="dlg"><p id="cfgMsg" style="margin:0"></p><p class="hint" style="margin:0">SETUP.txt me step-by-step tareeka likha hai.</p></div></div></div>
+
+<main id="app" hidden>
+  <section>
+    <div class="drop" id="drop" tabindex="0" role="button" aria-label="Report PDF upload">
+      <b>Step 1 · HomeFirst report PDF yahan daalein</b>
+      <small>har report ki ek row banegi · same property code dobara nahi chalega</small>
+      <input type="file" id="file" accept="application/pdf" multiple hidden>
+    </div>
+    <div class="status" id="status" role="status"></div>
+    <div class="note warn" id="importNote" hidden></div>
+  </section>
+  <section class="reg">
+    <div class="reghead"><h2 id="regT">Mere cases</h2><small id="count"></small><input id="q" type="search" placeholder="Customer / code dhoondein"></div>
+    <table>
+      <thead><tr><th>Customer</th><th>Step 2 · Payment s.s</th><th>Map</th><th>Keyplan</th><th>Download join</th><th>3D render</th><th></th></tr></thead>
+      <tbody id="rows"></tbody>
+    </table>
+    <div class="empty" id="empty">Abhi koi case nahi. Upar report upload karein.</div>
+  </section>
+</main>
+
+<dialog id="payDlg">
+  <div class="dlg">
+    <div class="row" style="justify-content:space-between"><h2 id="payT">Payment screenshot</h2><button type="button" id="payClose">Band karein</button></div>
+    <div id="payCase" class="hint" style="margin-top:-6px"></div>
+    <div class="sslist" id="ssDone"></div>
+    <div id="payAdd">
+      <div class="paydrop" id="payDrop" tabindex="0" role="button">
+        <b style="font-family:'Space Grotesk'">Payment s.s yahan daalein</b><br><small class="hint">1 ya 2 screenshot (partial payment ho to dono) · Ctrl+V se paste bhi kar sakte hain</small>
+        <input type="file" id="payFile" accept="image/*" multiple hidden>
+      </div>
+      <div class="sslist" id="ssNew" style="margin-top:10px"></div>
+    </div>
+    <div id="noSsBox">
+      <div class="or">ya</div>
+      <button type="button" class="amber" id="noSsBtn" style="width:100%">S.s abhi nahi mila? Reason likh kar kaam shuru karein</button>
+      <div id="noSsForm" hidden style="margin-top:10px;display:grid;gap:8px">
+        <label for="noSsReason">Mention the reason why s.s not received</label>
+        <textarea id="noSsReason" placeholder="jaise: customer ne kal tak payment bolega, bank ne urgent drawing maangi…"></textarea>
+        <div class="row"><span class="hint" style="margin-right:auto">Admin ko "payment pending" me dikhega. Baad me s.s yahin laga dena.</span><button type="button" class="amber" id="noSsSubmit">Submit for approval</button></div>
+      </div>
+    </div>
+    <div class="status" id="payStatus"></div>
+  </div>
+</dialog>
+<dialog id="ask">
+  <div class="dlg"><h2 id="askT"></h2><p id="askP" style="margin:0"></p>
+    <div class="row"><button type="button" id="askNo">Nahi</button><button type="button" class="pri" id="askYes">Haan</button></div></div>
+</dialog>
+<input type="file" id="reFile" accept="application/pdf" hidden>
+
+<script>
+{
+const $ = id => document.getElementById(id);
+if (window.pdfjsLib) pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+const esc = s => Suite.esc(s);
+const show = id => ['boot', 'authView', 'cfgView', 'app'].forEach(x => { $(x).hidden = x !== id; });
+const ask = (t, p, yes = 'Haan', no = 'Nahi') => new Promise(res => {
+  $('askT').textContent = t; $('askP').textContent = p; $('askYes').textContent = yes; $('askNo').textContent = no; const d = $('ask');
+  const done = v => { d.close(); $('askYes').onclick = $('askNo').onclick = null; res(v); };
+  $('askYes').onclick = () => done(true); $('askNo').onclick = () => done(false); d.showModal();
+});
+const status = (t, err) => { $('status').textContent = t; $('status').className = 'status' + (err ? ' err' : ''); };
+let CASES = [];
+
+/* ---------------- boot / login ---------------- */
+let setupMode = false;
+async function boot() {
+  const miss = [];
+  if (!window.firebase) miss.push('Firebase (internet)');
+  if (!window.Suite) miss.push('shared folder ki files');
+  if (miss.length) { $('cfgMsg').textContent = 'Ye load nahi hua: ' + miss.join(', ') + '. Internet check karke reload karein.'; return show('cfgView'); }
+  if (!Suite.configured()) { $('cfgMsg').textContent = 'shared/firebase-config.js me Firebase project ki details abhi nahi bhari gayi.'; return show('cfgView'); }
+  let r;
+  try { r = await Suite.ready(); }
+  catch (e) { $('authErr').textContent = e.message || String(e); return loginView(); }
+  if (!r.user) return loginView();
+  $('who').hidden = false; $('who').textContent = r.me.name + (Suite.isAdmin ? ' · Admin' : ' · Staff');
+  $('outBtn').hidden = false; $('adminLink').hidden = !Suite.isAdmin;
+  $('regT').textContent = Suite.isAdmin ? 'Saare cases' : 'Mere cases';
+  show('app');
+  await render();
+  checkImport();
+}
+async function loginView() {
+  show('authView');
+  try {
+    const m = await Suite.db.collection('meta').doc('admin').get();
+    setupMode = !m.exists;
+  } catch (e) { setupMode = false; }
+  $('setupName').hidden = !setupMode;
+  $('authT').textContent = setupMode ? 'Pehli baar setup – Admin account' : 'Login';
+  $('authP').textContent = setupMode ? 'Ye account admin (owner) ka banega. Staff ke account baad me Admin dashboard se banenge.' : 'Unique Engineering & Associates – staff aur admin login';
+  $('authBtn').textContent = setupMode ? 'Admin account banayein' : 'Login';
+  $('authHint').hidden = setupMode;
+}
+$('loginForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  const email = $('aEmail').value.trim(), pass = $('aPass').value;
+  $('authErr').textContent = ''; $('authBtn').disabled = true;
+  try {
+    if (setupMode) {
+      const name = $('aName').value.trim();
+      if (name.length < 2) throw new Error('Naam likhein.');
+      const cred = await Suite.auth.createUserWithEmailAndPassword(email, pass);
+      const uid = cred.user.uid, at = Suite.nowISO(), b = Suite.db.batch();
+      b.set(Suite.db.collection('meta').doc('admin'), { uid, at });
+      b.set(Suite.db.collection('users').doc(uid), { name, email, role: 'admin', active: true, created: at, createdBy: uid });
+      await b.commit();
+    } else await Suite.auth.signInWithEmailAndPassword(email, pass);
+    try { await Suite.db.collection('users').doc(Suite.auth.currentUser.uid).update({ lastLogin: Suite.nowISO() }); } catch (er) {}
+    location.reload();
+  } catch (er) {
+    const c = er.code || '';
+    $('authErr').textContent = /wrong-password|invalid-credential|user-not-found|invalid-login/.test(c) ? 'Email ya password galat hai.'
+      : c === 'auth/email-already-in-use' ? 'Ye email pehle se registered hai – Login karein.'
+      : c === 'auth/weak-password' ? 'Password kam se kam 6 akshar ka ho.'
+      : c === 'auth/too-many-requests' ? 'Bahut baar galat try hua – thodi der baad karein.' : (er.message || String(er));
+    $('authBtn').disabled = false;
+  }
+});
+$('outBtn').addEventListener('click', () => Suite.logout());
+
+/* ---------------- reports → cases ---------------- */
+async function addReports(files) {
+  const pdfs = [...files].filter(f => /pdf$/i.test(f.type) || /\.pdf$/i.test(f.name));
+  if (!pdfs.length) return status('Sirf PDF report daalein.', true);
+  for (const f of pdfs) {
+    status(f.name + ' padh rahe hain…');
+    try {
+      const { pages } = await Suite.readPdf(f);
+      const r = ReportExtract.extract(pages);
+      const c = await Suite.createCase(f, r);
+      status(`${c.customer} (${c.code}) – row ban gayi. Ab Payment s.s lagayein.`);
+    } catch (e) {
+      if (e.code === 'dup-code') {
+        const d = e.info || {};
+        status(`✗ ${f.name}: Property code ${d.code} pehle se register me hai – ${d.customer || ''} (${d.byName || ''}, ${Suite.fmtDT(d.at)}). Same code ka naya case nahi banega – admin se baat karein.`, true);
+        await Suite.log('dup_code', { code: d.code, customer: d.customer, alert: true, sev: 'med', detail: `Same property code ki report dobara upload ki koshish (${f.name}). Pehla case: ${d.customer} by ${d.byName}` });
+      } else status('✗ ' + f.name + ': ' + (e.message || e), true);
+    }
+  }
+  await render();
+}
+
+function payCell(c) {
+  const n = (c.ssIds || []).length, fl = c.ssFlags || [];
+  const badges = (fl.includes('suspect') ? '<span class="badge b-bad">Check: fake?</span>' : '') + (fl.includes('old') ? '<span class="badge b-warn">5+ din purana</span>' : '');
+  if (c.payState === 'paid') return `<button type="button" data-act="pay">S.s dekhein${n < Pay.MAX_SS ? ' / jodein' : ''}</button><span class="st ok"><span class="tick"></span>${Suite.inr(c.ssTotal)} · ${n}/${Pay.MAX_SS} s.s</span>${badges}`;
+  if (c.payState === 'reason') return `<button type="button" class="amber" data-act="pay">S.s lagayein</button><span class="st warn"><span class="tick"></span>Payment pending · reason diya</span>`;
+  if (c.payState === 'cleared') return `<button type="button" data-act="pay">Dekhein</button><span class="st ok"><span class="tick"></span>Admin ne clear kiya</span>`;
+  if (c.payState === 'legacy') return `<button type="button" data-act="pay">S.s jodein</button><span class="st"><span class="tick"></span>Purana case (import)</span>`;
+  return `<button type="button" class="pri" data-act="pay">Payment s.s lagayein</button><span class="st bad"><span class="tick"></span>S.s nahi laga – kaam band</span>`;
+}
+const stamp = (part, label) => part && part.status === 'final'
+  ? `<span class="st ok"><span class="tick"></span>Final · ${esc(Suite.fmtD(part.saved))}</span>`
+  : `<span class="st"><span class="tick"></span>${label}</span>`;
+
+async function render() {
+  CASES = await Suite.all();
+  const q = $('q').value.trim().toLowerCase();
+  const list = CASES.filter(c => !q || (c.customer + ' ' + c.code + ' ' + (c.createdByName || '')).toLowerCase().includes(q));
+  $('empty').hidden = list.length > 0;
+  $('count').textContent = CASES.length ? CASES.length + ' case' : '';
+  $('rows').innerHTML = list.map(c => {
+    const ok = Suite.payOk(c) || Suite.isAdmin;
+    const mapOK = c.map && c.map.status === 'final', kpOK = c.keyplan && c.keyplan.status === 'final';
+    const mapPdf = mapOK && c.map.pdf, kpPdf = kpOK && c.keyplan.pdf;
+    const lock = ok ? '' : 'disabled title="Pehle payment s.s lagayein"';
+    return `<tr data-id="${esc(c.id)}">
+      <td class="cust"><b>${esc(c.customer)}</b><small>${esc(c.code || '–')} · visit ${esc(c.visitDate || '–')}</small>
+        ${Suite.isAdmin ? `<small>by ${esc(c.createdByName || '')} · ${esc(Suite.fmtD(c.created))}</small>` : ''}
+        ${c.report ? '' : '<button type="button" class="link" data-act="reattach">Is computer me report nahi – dobara jodein</button>'}</td>
+      <td class="pay">${payCell(c)}</td>
+      <td><button type="button" data-act="map" class="${mapOK ? '' : 'pri'}" ${lock}>${mapOK ? 'Map kholein' : 'Map banayein'}</button>${stamp(c.map, ok ? 'Pending' : 'Locked')}</td>
+      <td><button type="button" data-act="keyplan" class="${kpOK ? '' : 'pri'}" ${lock}>${kpOK ? 'Keyplan kholein' : 'Keyplan banayein'}</button>${stamp(c.keyplan, ok ? 'Pending' : 'Locked')}</td>
+      <td><button type="button" data-act="join" ${ok && mapPdf && kpPdf ? '' : 'disabled'}>Download join</button>
+        <span class="st ${c.joined ? 'ok' : ''}">${c.joined ? '<span class="tick"></span>Joined · ' + esc(Suite.fmtD(c.joined.at)) : (mapOK && kpOK && !(mapPdf && kpPdf)) ? 'PDF is computer me nahi' : mapOK && kpOK ? 'Map + Keyplan' : (mapOK ? 'Keyplan baaki' : kpOK ? 'Map baaki' : 'Dono baaki')}</span></td>
+      <td><button type="button" data-act="3d" ${ok && mapPdf ? '' : 'disabled'}>3D render</button><span class="st">${mapPdf ? 'Ready' : 'Map final hone ke baad'}</span></td>
+      <td>${Suite.isAdmin ? '<button type="button" class="link" data-act="del">Delete</button>' : ''}</td>
+    </tr>`;
+  }).join('');
+}
+$('q').addEventListener('input', () => render());
+
+/* join → stamped, hashed, logged */
+async function joinPdf(c) {
+  const out = await PDFLib.PDFDocument.create();
+  for (const blob of [c.map.pdf, c.keyplan.pdf]) {
+    const src = await PDFLib.PDFDocument.load(await blob.arrayBuffer());
+    (await out.copyPages(src, src.getPageIndices())).forEach(p => out.addPage(p));
+  }
+  const docId = (Suite.safeName(c.code) || 'CASE') + '-' + Date.now().toString(36).toUpperCase();
+  const font = await out.embedFont(PDFLib.StandardFonts.Helvetica);
+  out.getPages().forEach(p => p.drawText(`UE&A Doc ${docId}`, { x: 6, y: 4, size: 5, font, color: PDFLib.rgb(0.55, 0.55, 0.55) }));
+  out.setTitle('Map + Keyplan – ' + c.customer); out.setAuthor('Unique Engineering & Associates'); out.setSubject('UE&A Doc ' + docId);
+  out.setKeywords(['UE&A', docId]);
+  const bytes = await out.save();
+  const hash = await Suite.sha256(bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength));
+  await Suite.patch(c.id, x => { x.joined = { at: Suite.nowISO(), by: Suite.user.uid, byName: Suite.me.name, hash, docId }; });
+  await Suite.log('join', { caseId: c.id, code: c.code, customer: c.customer, hash, docId, detail: 'Map + Keyplan join PDF download (Doc ' + docId + ')' });
+  Suite.download(new Blob([bytes], { type: 'application/pdf' }), (Suite.safeName(c.code) || 'CASE') + '_' + Suite.safeName(c.customer) + '_Map_Keyplan.pdf');
+}
+
+let reattachId = null;
+$('rows').addEventListener('click', async e => {
+  const b = e.target.closest('button[data-act]'); if (!b || b.disabled) return;
+  const id = b.closest('tr').dataset.id, c = CASES.find(x => x.id === id); if (!c) return render();
+  const go = page => { location.href = page + '?case=' + encodeURIComponent(id); };
+  const act = b.dataset.act;
+  if (act === 'pay') openPay(c);
+  else if (act === 'map') go('map.html');
+  else if (act === 'keyplan') go('keyplan.html');
+  else if (act === '3d') go('render3d.html');
+  else if (act === 'reattach') { reattachId = id; $('reFile').click(); }
+  else if (act === 'join') {
+    status('Map + Keyplan jod rahe hain…');
+    try { await joinPdf(c); status(c.customer + ' – joint PDF download ho gayi.'); await render(); }
+    catch (er) { status('Join nahi hua: ' + (er.message || er), true); }
+  } else if (act === 'del') {
+    if (await ask('Case delete karein?', `${c.customer} (${c.code || ''}) ka record hat jaayega aur ye property code dobara use ho sakega. Payment s.s aur activity log admin record me rahenge.`, 'Delete', 'Cancel')) { await Suite.del(id); status('Case delete ho gaya.'); render(); }
+  }
+});
+$('reFile').addEventListener('change', async e => {
+  const f = e.target.files[0]; e.target.value = ''; if (!f || !reattachId) return;
+  const c = CASES.find(x => x.id === reattachId);
+  try {
+    const { pages } = await Suite.readPdf(f), r = ReportExtract.extract(pages);
+    if (Suite.codeKey(r.code) !== Suite.codeKey(c.code)) return status(`✗ Ye report ${r.code || '(code nahi mila)'} ki hai – is case ka code ${c.code} hai.`, true);
+    await Suite.attachReport(c.id, f); status('Report jud gayi.'); render();
+  } catch (er) { status('✗ ' + (er.message || er), true); }
+});
+
+const drop = $('drop');
+drop.addEventListener('click', () => $('file').click());
+drop.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); $('file').click(); } });
+$('file').addEventListener('change', e => { addReports(e.target.files); e.target.value = ''; });
+['dragenter', 'dragover'].forEach(t => drop.addEventListener(t, e => { e.preventDefault(); drop.classList.add('over'); }));
+['dragleave', 'drop'].forEach(t => drop.addEventListener(t, e => { e.preventDefault(); drop.classList.remove('over'); }));
+drop.addEventListener('drop', e => addReports(e.dataTransfer.files));
+
+/* ---------------- payment dialog ---------------- */
+let PC = null, busy = 0;
+async function openPay(c) {
+  PC = c; $('payStatus').textContent = ''; $('ssNew').innerHTML = ''; $('noSsForm').hidden = true; $('noSsReason').value = '';
+  $('payT').textContent = 'Payment screenshot';
+  $('payCase').textContent = `${c.customer} · ${c.code}`;
+  await refreshPay();
+  $('payDlg').showModal();
+}
+async function refreshPay() {
+  const s = await Suite.db.collection('cases').doc(PC.id).get();
+  Object.assign(PC, s.data());
+  const ids = PC.ssIds || [];
+  const metas = await Promise.all(ids.map(i => Suite.db.collection('screenshots').doc(i).get().then(x => x.exists ? x.data() : null).catch(() => null)));
+  $('ssDone').innerHTML = metas.filter(Boolean).map((m, i) => `<div class="ss"><img alt="s.s ${i + 1}" src="${esc(m.thumb)}"><div>
+    <div class="kv"><div><span>Amount</span><b>${Suite.inr(m.amount)}</b></div><div><span>UTR / Ref</span><b>${esc(m.utr)}</b></div><div><span>Date</span><b>${esc(m.payDate || '–')}</b></div><div><span>App</span><b>${esc(m.app || '–')}</b></div></div>
+    <span class="st ok"><span class="tick"></span>Saved · ${esc(Suite.fmtDT(m.at))}</span>${(m.notes || []).map(n => `<span class="badge b-warn">${esc(n)}</span>`).join('')}</div></div>`).join('')
+    + (PC.payState === 'reason' && PC.noSs ? `<div class="note warn">Payment pending – reason: “${esc(PC.noSs.reason)}” (${esc(Suite.fmtDT(PC.noSs.at))}). S.s milte hi neeche laga dein.</div>` : '');
+  const room = Pay.MAX_SS - ids.length;
+  $('payAdd').hidden = room <= 0;
+  $('noSsBox').hidden = ids.length > 0 || PC.payState === 'reason' || PC.payState === 'cleared';
+  if (room <= 0) $('payStatus').textContent = `Is case me ${Pay.MAX_SS} s.s lag chuke hain.`;
+}
+$('payClose').addEventListener('click', () => { if (busy) return; $('payDlg').close(); render(); });
+$('payDlg').addEventListener('cancel', e => { if (busy) e.preventDefault(); else setTimeout(render, 0); });
+const pd = $('payDrop');
+pd.addEventListener('click', () => $('payFile').click());
+pd.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); $('payFile').click(); } });
+$('payFile').addEventListener('change', e => { addSs(e.target.files); e.target.value = ''; });
+['dragenter', 'dragover'].forEach(t => pd.addEventListener(t, e => { e.preventDefault(); pd.classList.add('over'); }));
+['dragleave', 'drop'].forEach(t => pd.addEventListener(t, e => { e.preventDefault(); pd.classList.remove('over'); }));
+pd.addEventListener('drop', e => addSs(e.dataTransfer.files));
+document.addEventListener('paste', e => {
+  if (!$('payDlg').open || $('payAdd').hidden) return;
+  const fs = [...(e.clipboardData && e.clipboardData.files || [])].filter(f => /^image\//.test(f.type));
+  if (fs.length) { e.preventDefault(); addSs(fs); }
+});
+
+async function addSs(files) {
+  files = [...files].filter(f => /^image\//.test(f.type));
+  const room = Pay.MAX_SS - (PC.ssIds || []).length - $('ssNew').querySelectorAll('.ss[data-pending]').length;
+  if (!files.length) return $('payStatus').textContent = 'Sirf image (PNG/JPG) screenshot daalein.';
+  if (files.length > room) { $('payStatus').textContent = `Ek case me max ${Pay.MAX_SS} s.s – abhi ${room} aur lag sakte hain.`; files = files.slice(0, Math.max(0, room)); }
+  if (!Suite.key(Suite.AKEY)) return $('payStatus').textContent = 'S.s padhne ke liye Anthropic key chahiye – admin se Settings me daalne ko kahein.';
+  for (const f of files) processSs(f);
+}
+async function processSs(file) {
+  const card = document.createElement('div'); card.className = 'ss'; card.dataset.pending = '1';
+  card.innerHTML = `<img alt="naya s.s"><div class="body"><span class="spin"></span>${esc(file.name)} – padh rahe hain…</div>`;
+  $('ssNew').appendChild(card); busy++;
+  const body = card.querySelector('.body');
+  try {
+    const prep = await Pay.prepare(file);
+    card.querySelector('img').src = prep.thumb;
+    const pre = await Pay.usedBefore('', prep.sha).catch(() => null);
+    if (pre) { await Pay.logDup(PC, pre); throw Object.assign(new Error(Pay.dupMessage(pre)), { hard: true }); }
+    body.innerHTML = '<span class="spin"></span>AI se UTR, amount, date padh rahe hain…';
+    const r = await Pay.read(prep);
+    showResult(card, prep, r);
+  } catch (e) {
+    body.innerHTML = `<div class="note bad">✗ ${esc(e.message || e)}</div><div class="row" style="margin-top:6px"><button type="button" data-x>Hatayein</button></div>`;
+    card.removeAttribute('data-pending');
+    body.querySelector('[data-x]').onclick = () => card.remove();
+  } finally { busy--; }
+}
+function showResult(card, prep, r) {
+  const body = card.querySelector('.body');
+  const orig = { amount: r.amount, utr: r.utr, payDate: r.date };
+  const run = async () => {
+    const edited = [];
+    const cur = Object.assign({}, r, { amount: +body.querySelector('[name=amount]').value || null, utr: Pay.normUtr(body.querySelector('[name=utr]').value) || null, date: body.querySelector('[name=payDate]').value || null });
+    if ((cur.amount || null) !== (orig.amount || null)) edited.push('amount');
+    if ((cur.utr || '') !== (orig.utr || '')) edited.push('UTR');
+    if ((cur.date || '') !== (orig.payDate || '')) edited.push('date');
+    const chk = Pay.check(prep, cur, edited);
+    return { cur, chk };
+  };
+  body.innerHTML = `<div class="kv">
+      <div><span>Amount (₹)</span><input name="amount" inputmode="decimal" value="${esc(r.amount || '')}"></div>
+      <div><span>UTR / UPI Ref</span><input name="utr" value="${esc(r.utr || '')}"></div>
+      <div><span>Payment date</span><input name="payDate" type="date" value="${esc(r.date || '')}"></div>
+      <div><span>App · Status</span><b>${esc(r.app || '–')} · ${esc(r.status || '–')}</b></div>
+      <div><span>UPI ID</span><b>${esc(r.payee_upi || r.payer_upi || '–')}</b></div>
+      <div><span>Payer → Payee</span><b>${esc(r.payer_name || '?')} → ${esc(r.payee_name || '?')}</b></div>
+    </div><div class="chk" style="margin-top:8px"></div>
+    <div class="row" style="margin-top:8px"><span class="hint" style="margin-right:auto">AI ne galat padha ho to box me sahi karein (badlav admin ko dikhega).</span><button type="button" data-x>Hatayein</button><button type="button" class="pri" data-save>Ye s.s save karein</button></div>`;
+  const paint = async () => {
+    const { chk } = await run();
+    body.querySelector('.chk').innerHTML = chk.block ? `<div class="note bad">✗ ${esc(chk.block)}</div>`
+      : chk.notes.length ? chk.notes.map(n => `<span class="badge ${/fake|haath/i.test(n) ? 'b-bad' : 'b-warn'}">${esc(n)}</span>`).join('') : '<span class="badge b-ok">Sab theek – UTR mila</span>';
+    body.querySelector('[data-save]').disabled = !!chk.block;
+  };
+  body.querySelectorAll('input').forEach(i => i.addEventListener('input', paint));
+  paint();
+  body.querySelector('[data-x]').onclick = () => card.remove();
+  body.querySelector('[data-save]').onclick = async () => {
+    const btn = body.querySelector('[data-save]'); btn.disabled = true; busy++;
+    try {
+      const { cur, chk } = await run();
+      if (chk.block) throw new Error(chk.block);
+      const pre = await Pay.usedBefore(cur.utr, prep.sha);
+      if (pre) { await Pay.logDup(PC, pre); throw Object.assign(new Error(Pay.dupMessage(pre)), { hard: true }); }
+      await Pay.save(PC, prep, cur, chk);
+      card.remove();
+      $('payStatus').textContent = '✓ S.s save ho gaya – ab Map / Keyplan khul gaye.';
+      await refreshPay();
+    } catch (e) {
+      if (e.code === 'dup-ss') { await Pay.logDup(PC, e.info); e.message = Pay.dupMessage(e.info); }
+      body.querySelector('.chk').innerHTML = `<div class="note bad">✗ ${esc(e.message || e)}</div>`;
+      btn.disabled = false;
+    } finally { busy--; }
+  };
+}
+$('noSsBtn').addEventListener('click', () => { $('noSsForm').hidden = false; $('noSsReason').focus(); });
+$('noSsSubmit').addEventListener('click', async () => {
+  const t = $('noSsReason').value.trim();
+  if (t.length < 8) return $('payStatus').textContent = 'Reason thoda saaf likhein (kam se kam 8 akshar).';
+  $('noSsSubmit').disabled = true;
+  try { await Pay.noSs(PC, t); $('payStatus').textContent = '✓ Submit ho gaya – ab kaam shuru kar sakte hain. Admin ko payment pending dikhega.'; await refreshPay(); }
+  catch (e) { $('payStatus').textContent = '✗ ' + (e.message || e); }
+  finally { $('noSsSubmit').disabled = false; }
+});
+
+/* ---------------- old (browser-only) cases → import ---------------- */
+async function checkImport() {
+  const old = await Suite.local.oldAll().catch(() => []);
+  if (!old.length) return;
+  $('importNote').hidden = false;
+  $('importNote').innerHTML = `Is computer me ${old.length} purane case hain (login se pehle wale). <button type="button" class="pri" id="impBtn" style="margin-left:8px">Import karein</button>`;
+  $('impBtn').onclick = async () => {
+    $('impBtn').disabled = true; let okN = 0; const fail = [];
+    for (const o of old) {
+      try {
+        let r = { code: o.code, customer: o.customer, owner: o.owner, visitDate: o.visitDate };
+        if (o.report) { try { const x = ReportExtract.extract((await Suite.readPdf(o.report)).pages); r = Object.assign(x, { customer: o.customer || x.customer }); } catch (e) {} }
+        const file = o.report ? new File([o.report], o.fileName || 'report.pdf', { type: 'application/pdf' }) : new File([], o.fileName || 'report.pdf');
+        const c = await Suite.createCase(file, r, { payState: 'legacy' });
+        if ((o.map && o.map.status === 'final') || (o.keyplan && o.keyplan.status === 'final'))
+          await Suite.patch(c.id, x => { if (o.map && o.map.status === 'final') x.map = o.map; if (o.keyplan && o.keyplan.status === 'final') x.keyplan = o.keyplan; });
+        await Suite.local.oldDel(o.id); okN++;
+      } catch (e) { fail.push((o.code || o.customer) + ': ' + (e.code === 'dup-code' ? 'code pehle se hai' : e.message)); }
+    }
+    $('importNote').textContent = `${okN} case import hue.` + (fail.length ? ' Nahi hue: ' + fail.join('; ') : '');
+    render();
+  };
+}
+
+boot().catch(e => { $('cfgMsg').textContent = e.message || String(e); show('cfgView'); });
+}
+</script>
+</body>
+</html>
